@@ -46,8 +46,8 @@
 <script src="ethers.umd.min.js"></script>
 <script src="data.js"></script>
 <script>
-(() => {
-  const { ethers } = window; const D = window.DEPLOY;
+(async () => {
+  const { ethers } = window; const D = window.DEPLOY || await window.DEPLOY_READY;
   const FACTORY = '0x1f09daefa827f02cbb40967cc91b259763760761';
   const BEM = '0x60e62Efa9405d6873C5deaBD4E6CC91c25363952';
   const CPU = { name: 'Luckwire', symbol: 'LUCK', story: 'Provably fair giveaways. The DRAW circuit picks every Luckwire winner: seed mod entries, built from NAND gates.', supply: 100000n, mintPrice: 1n };

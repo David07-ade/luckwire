@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luckwire: one-time mainnet setup</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; background: #EEF0F7; color: #1B1A33; max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
+  h1 { margin: 0 0 .5rem; letter-spacing: -.02em; }
+  ol { padding: 0; list-style: none; counter-reset: s; }
+  li { counter-increment: s; background: #fff; border: 1px solid #CDD1E3; border-radius: 12px; padding: 1rem 1.1rem; margin: .75rem 0; }
+  li h2 { font-size: 1.05rem; margin: 0 0 .25rem; }
+  li h2::before { content: counter(s) ". "; color: #3A3AF4; }
+  li.done { border-color: #0F7B4D; }
+  li.done h2::after { content: "  done"; color: #0F7B4D; font-size: .9rem; }
+  p { margin: .25rem 0 .6rem; }
+  .muted { color: #5F6280; font-size: .92rem; }
+  button { font: 600 1rem system-ui; background: #1B1A33; color: #fff; border: 0; border-radius: 6px; padding: .7rem 1.1rem; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  code, .mono { font: 13px ui-monospace, monospace; word-break: break-all; }
+  pre { background: #1B1A33; color: #E6E7F5; padding: 1rem; border-radius: 8px; overflow: auto; font-size: 12.5px; }
+  #log { white-space: pre-wrap; font: 13px ui-monospace, monospace; color: #5F6280; }
+  .err { color: #B42318; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Luckwire: one-time mainnet setup</h1>
+<p class="muted">Each button asks OKX Wallet to sign one transaction on X Layer. Nothing is signed without your approval, and no key ever leaves your wallet. Progress is saved in this browser, so you can stop and come back.</p>
+<p><button id="connect">Connect OKX Wallet</button> <span id="who" class="mono"></span></p>
+<p id="bal" class="muted"></p>
+
+<ol>
+  <li id="s1"><h2>Create the Luckwire processor on TapeOut</h2><p class="muted">Approves and pays the factory's deploy fee in BEM, then creates the CPU "Luckwire".</p><button data-step="1">Create processor</button></li>
+  <li id="s2"><h2>Mint the NAND gates for the STEP circuit</h2><p class="muted">Pays the mint fee in BEM for <span id="nands"></span> NAND transistors.</p><button data-step="2">Mint NAND</button></li>
+  <li id="s3"><h2>Tape out the STEP circuit</h2><p class="muted">One step of long division, in NAND gates. Pays the tapeout fee in OKB.</p><button data-step="3">Tape out STEP</button></li>
+  <li id="s4"><h2>Tape out the DRAW circuit</h2><p class="muted">24 REFs to STEP: seed mod entries. REFs burn no transistors. Pays the tapeout fee in OKB.</p><button data-step="4">Tape out DRAW</button></li>
+  <li id="s5"><h2>Check the DRAW circuit onchain</h2><p class="muted">Runs a few draws on the real circuit and compares them with plain arithmetic. Free.</p><button data-step="5">Check DRAW</button></li>
+  <li id="s6"><h2>Deploy the Luckwire contract</h2><p class="muted">Fees (1%) go to this wallet. You can change that later.</p><button data-step="6">Deploy Luckwire</button></li>
+</ol>
+
+<h2>Result</h2>
+<p class="muted">Send this block back so it can go into the site's config.</p>
+<pre id="out">Not finished yet.</pre>
+<div id="log"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.17.0/dist/ethers.umd.min.js" integrity="sha384-lApM4ELRuFNT7NgNqnXB2zFWgSDdhVvmnOHov2DPJz/2zuNpZImXBeklFr18ilvi" crossorigin="anonymous"></script>
+<script src="data.js"></script>
+<script>
+(async () => {
+  const { ethers } = window; const D = window.DEPLOY || await window.DEPLOY_READY;
+  const FACTORY = '0x1f09daefa827f02cbb40967cc91b259763760761';
+  const BEM = '0x60e62Efa9405d6873C5deaBD4E6CC91c25363952';
+  const CPU = { name: 'Luckwire', symbol: 'LUCK', story: 'Provably fair giveaways. The DRAW circuit picks every Luckwire winner: seed mod entries, built from NAND gates.', supply: 100000n, mintPrice: 1n };
+  const ERC20 = ['function approve(address,uint256) returns (bool)', 'function allowance(address,address) view returns (uint256)', 'function balanceOf(address) view returns (uint256)'];
+  const FAC = ['function createCPU(string,string,string,uint256,uint256) payable returns (address,address)', 'function deployFee() view returns (uint256)', 'event CPUCreated(address indexed circuits, address indexed transistors, address indexed creator, string name, uint256 supply, uint256 mintPrice)'];
+  const TR = ['function mint(uint256,uint256) payable', 'function mintPrice() view returns (uint256)', 'function protocolFee() view returns (uint256)', 'function balanceOf(address,uint256) view returns (uint256)'];
+  const CI = ['function tapeout(bytes,uint32,uint32) payable returns (uint256)', 'function TAPEOUT_FEE() view returns (uint256)', 'function eval(uint256,bytes) view returns (bytes)', 'function circuitInfo(uint256) view returns (uint32,uint32,uint32,uint32)', 'event TapedOut(uint256 indexed circuitId, address indexed author, uint32 gateCount, uint32 nState)'];
+
+  const $ = (s) => document.querySelector(s);
+  const log = (m, bad) => { const d = document.createElement('div'); d.textContent = m; if (bad) d.className = 'err'; $('#log').prepend(d); };
+  $('#nands').textContent = D.stepNands;
+  let provider, signer, me, chainId;
+  const key = () => `luckwire-deploy-${chainId}-${me}`;
+  const state = () => JSON.parse(localStorage.getItem(key()) || '{}');
+  const save = (patch) => { localStorage.setItem(key(), JSON.stringify({ ...state(), ...patch })); paint(); };
+
+  // Browser-side DRAW encoder; proven equal to circuits/luckwire.js via the probe vector.
+  function encodeDraw(cpu, id) {
+    const u24 = (v) => v.toString(16).padStart(6, '0');
+    const nIn = D.SB + D.NB; let next = 2 + nIn; let rem = Array(D.NB).fill(0); let hex = '';
+    for (let i = D.SB - 1; i >= 0; i--) {
+      const ins = [...rem, 2 + i, ...[...Array(D.NB)].map((_, j) => 2 + D.SB + j)];
+      hex += '02' + cpu.toLowerCase().replace(/^0x/, '') + BigInt(id).toString(16).padStart(16, '0') + ins.length.toString(16).padStart(2, '0') + D.NB.toString(16).padStart(2, '0') + ins.map(u24).join('');
+      rem = [...Array(D.NB)].map((_, j) => next + j); next += D.NB;
+    }
+    return '0x' + hex;
+  }
+  if (encodeDraw(D.drawProbe.cpu, D.drawProbe.id) !== D.drawProbe.hex) { log('DRAW encoder mismatch: do not continue.', true); document.querySelectorAll('button').forEach((b) => (b.disabled = true)); }
+
+  const parse = (rc, iface, name) => rc.logs.map((l) => { try { return iface.parseLog(l); } catch { return null; } }).find((e) => e && e.name === name);
+  async function send(label, p) { log(`${label}: confirm in OKX Wallet…`); const tx = await p; log(`${label}: sent ${tx.hash}`); const rc = await tx.wait(); if (rc.status !== 1) throw new Error(label + ' reverted'); log(`${label}: confirmed in block ${rc.blockNumber}`); return rc; }
+  const pack = (seed, n) => { const v = BigInt(seed) | (BigInt(n) << 24n); return '0x' + [0, 1, 2, 3, 4].map((i) => Number((v >> BigInt(8 * i)) & 0xffn).toString(16).padStart(2, '0')).join(''); };
+
+  const steps = {
+    async 1() {
+      const fac = new ethers.Contract(FACTORY, FAC, signer); const bem = new ethers.Contract(BEM, ERC20, signer);
+      const fee = await fac.deployFee();
+      if ((await bem.allowance(me, FACTORY)) < fee) await send('Approve BEM for the deploy fee', bem.approve(FACTORY, fee));
+      const rc = await send('Create processor', fac.createCPU(CPU.name, CPU.symbol, CPU.story, CPU.supply, CPU.mintPrice));
+      const ev = parse(rc, fac.interface, 'CPUCreated');
+      save({ circuits: ev.args.circuits, transistors: ev.args.transistors });
+    },
+    async 2() {
+      const s = state(); const tr = new ethers.Contract(s.transistors, TR, signer); const bem = new ethers.Contract(BEM, ERC20, signer);
+      const amount = BigInt(D.stepNands);
+      const cost = amount * (await tr.mintPrice()) + (await tr.protocolFee());
+      if ((await bem.allowance(me, s.transistors)) < cost) await send('Approve BEM for the mint', bem.approve(s.transistors, cost));
+      await send(`Mint ${amount} NAND`, tr.mint(0, amount));
+      save({ minted: true });
+    },
+    async 3() {
+      const s = state(); const ci = new ethers.Contract(s.circuits, CI, signer);
+      const rc = await send('Tape out STEP', ci.tapeout(D.stepNetlist, D.stepNIn, D.NB, { value: await ci.TAPEOUT_FEE() }));
+      save({ stepId: parse(rc, ci.interface, 'TapedOut').args.circuitId.toString() });
+    },
+    async 4() {
+      const s = state(); const ci = new ethers.Contract(s.circuits, CI, signer);
+      const rc = await send('Tape out DRAW', ci.tapeout(encodeDraw(s.circuits, s.stepId), D.SB + D.NB, D.NB, { value: await ci.TAPEOUT_FEE() }));
+      save({ drawId: parse(rc, ci.interface, 'TapedOut').args.circuitId.toString() });
+    },
+    async 5() {
+      const s = state(); const ci = new ethers.Contract(s.circuits, CI, provider);
+      const info = await ci.circuitInfo(s.drawId);
+      log(`DRAW circuit #${s.drawId}: ${info[0]} inputs, ${info[1]} outputs, ${info[3]} flattened gates`);
+      for (const [seed, n] of [[0, 1], [16777215, 65535], [123456, 7], [999999, 1000], [11259375, 3]]) {
+        const o = await ci.eval(s.drawId, pack(seed, n));
+        const v = parseInt(o.slice(2, 4), 16) | (parseInt(o.slice(4, 6), 16) << 8);
+        if (v !== seed % n) throw new Error(`DRAW(${seed}, ${n}) = ${v}, expected ${seed % n}`);
+        log(`DRAW(seed ${seed}, entries ${n}) = ${v}  ok`);
+      }
+      save({ checked: true });
+    },
+    async 6() {
+      const s = state();
+      const f = new ethers.ContractFactory(D.luckwireAbi, D.luckwireBytecode, signer);
+      log('Deploy Luckwire: confirm in OKX Wallet…');
+      const c = await f.deploy(s.circuits, s.drawId, me, 100);
+      log(`Deploy Luckwire: sent ${c.deploymentTransaction().hash}`);
+      await c.waitForDeployment();
+      save({ luckwire: await c.getAddress() });
+    },
+  };
+  const ready = { 1: (s) => true, 2: (s) => s.transistors, 3: (s) => s.minted, 4: (s) => s.stepId, 5: (s) => s.drawId, 6: (s) => s.checked };
+  const isDone = { 1: (s) => s.circuits, 2: (s) => s.minted, 3: (s) => s.stepId, 4: (s) => s.drawId, 5: (s) => s.checked, 6: (s) => s.luckwire };
+
+  async function paint() {
+    if (!me) return;
+    const s = state();
+    for (let i = 1; i <= 6; i++) {
+      $('#s' + i).classList.toggle('done', !!isDone[i](s));
+      $(`[data-step="${i}"]`).disabled = !ready[i](s) || !!isDone[i](s);
+    }
+    const okb = await provider.getBalance(me); const bem = await new ethers.Contract(BEM, ERC20, provider).balanceOf(me);
+    $('#bal').textContent = `Balance: ${Number(ethers.formatEther(okb)).toFixed(5)} OKB, ${ethers.formatUnits(bem, 8)} BEM. Needed in total: about 0.003 OKB plus gas, and 0.11 BEM.`;
+    if (s.luckwire) $('#out').textContent = `luckwire: '${s.luckwire}',\ncircuits: '${s.circuits}',\ntransistors: '${s.transistors}',\nstepCircuitId: ${s.stepId},\ndrawCircuitId: ${s.drawId},\nchainId: ${chainId},`;
+  }
+
+  $('#connect').onclick = async () => {
+    try {
+      const eth = window.okxwallet || window.ethereum;
+      if (!eth) throw new Error('OKX Wallet not found in this browser.');
+      provider = new ethers.BrowserProvider(eth, 'any');
+      await provider.send('eth_requestAccounts', []);
+      chainId = Number((await provider.getNetwork()).chainId);
+      if (chainId !== 196 && chainId !== 31337) {
+        await provider.send('wallet_switchEthereumChain', [{ chainId: '0xc4' }]);
+        provider = new ethers.BrowserProvider(eth, 'any'); chainId = Number((await provider.getNetwork()).chainId);
+      }
+      signer = await provider.getSigner(); me = await signer.getAddress();
+      $('#who').textContent = `${me} on chain ${chainId}`;
+      paint();
+    } catch (e) { log(e.shortMessage || e.message, true); }
+  };
+  document.querySelectorAll('[data-step]').forEach((b) => (b.onclick = async () => {
+    document.querySelectorAll('[data-step]').forEach((x) => (x.disabled = true));
+    try { await steps[b.dataset.step](); } catch (e) { log(e.shortMessage || e.message, true); }
+    paint();
+  }));
+})();
+</script>
+</body>
+</html>
