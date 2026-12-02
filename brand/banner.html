@@ -1,0 +1,64 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;background:#F3EEFF}
+  #b{position:relative;width:1500px;height:500px;overflow:hidden;background:#F3EEFF;font-family:'Bricolage Grotesque',sans-serif;color:#1A1038}
+  svg{position:absolute;inset:0}
+  .t{position:absolute;left:110px;top:70px;width:700px}
+  h1{font-size:96px;line-height:.92;letter-spacing:-.045em;margin:0;font-weight:800}
+  p{font-size:27px;margin:26px 0 0;font-weight:500;color:#3A2F66;letter-spacing:-.01em}
+  .chip{display:inline-block;background:#1A1038;color:#fff;border-radius:999px;padding:8px 18px;font-size:21px;margin-right:10px;margin-top:22px;font-weight:500}
+  .chip b{color:#FFD23F;font-weight:800}
+</style></head>
+<body>
+<div id="b">
+  <svg width="1500" height="500" viewBox="0 0 1500 500" id="board"></svg>
+  <div class="t">
+    <h1>Giveaways nobody can rig.</h1>
+    <p>The prize is locked onchain. A circuit picks the winner.</p>
+    <span class="chip">Built on <b>X Layer</b></span><span class="chip">Drawn by <b>TapeOut</b> circuits</span>
+  </div>
+</div>
+<script>
+  // Pachinko-style peg board on the right: rows of pegs (gates), marbles falling.
+  const C = ['#2F5BFF', '#FF7A1A', '#FF4F9A', '#FFD23F', '#22D3A0'];
+  let s = '';
+  // soft blobs
+  s += `<circle cx="1250" cy="40" r="230" fill="#E4D9FF"/><circle cx="1420" cy="470" r="160" fill="#FFE3F0"/>`;
+  const x0 = 1190, y0 = 34, dx = 50, dy = 39, rows = 9;
+  const peg = [];
+  for (let r = 0; r < rows; r++) for (let i = 0; i <= r; i++) {
+    const x = x0 - r * dx / 2 + i * dx, y = y0 + r * dy;
+    peg.push([x, y]);
+    s += `<circle cx="${x}" cy="${y}" r="8" fill="#1A1038"/>`;
+  }
+  // marble path through the board (a real-looking zig-zag)
+  const bits = [1, 0, 1, 1, 0, 1, 0, 0, 1];
+  let x = x0, y = y0 - 30, path = `M ${x} ${y}`;
+  bits.forEach((b, r) => { y = y0 + r * dy + 22; x += (b ? 1 : -1) * dx / 2; path += ` Q ${x - (b ? 1 : -1) * 14} ${y - 26} ${x} ${y}`; });
+  s += `<path d="${path}" fill="none" stroke="#2F5BFF" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/>`;
+  // landing cups
+  const cupY = y0 + rows * dy + 10;
+  for (let i = 0; i <= rows; i++) {
+    const cx = x0 - rows * dx / 2 + i * dx;
+    const win = Math.abs(cx - x) < 2;
+    s += `<rect x="${cx - 21}" y="${cupY}" width="42" height="${win ? 64 : 40}" rx="9" fill="${win ? '#FFD23F' : '#FFFFFF'}" stroke="#1A1038" stroke-width="4"/>`;
+    if (win) s += `<text x="${cx}" y="${cupY + 44}" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="22" fill="#1A1038">★</text>`;
+  }
+  // marbles: one landing, others mid-air
+  const marble = (cx, cy, c, r = 15) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" stroke="#1A1038" stroke-width="4"/><circle cx="${cx - r / 3}" cy="${cy - r / 3}" r="${r / 3.4}" fill="#fff" opacity=".7"/>`;
+  s += marble(x, cupY - 6, '#FF4F9A', 17);
+  s += marble(x0 + 20, y0 + 2 * dy - 20, '#FF7A1A');
+  s += marble(x0 - 64, y0 + 4 * dy - 22, '#22D3A0');
+  s += marble(x0 + 92, y0 + 6 * dy - 20, '#2F5BFF');
+  s += marble(x0 - 30, y0 - 12, '#FFD23F', 13);
+  // confetti near the winning cup
+  for (let k = 0; k < 22; k++) {
+    const a = (k / 22) * Math.PI * 2, rr = 46 + (k % 4) * 14;
+    const cx = x + Math.cos(a) * rr, cy = cupY + 6 + Math.sin(a) * rr * .55 - 20;
+    s += `<rect x="${cx}" y="${cy}" width="9" height="${k % 2 ? 4 : 9}" rx="2" fill="${C[k % 5]}" transform="rotate(${k * 37} ${cx} ${cy})"/>`;
+  }
+  document.getElementById('board').innerHTML = s;
+</script>
+</body></html>
