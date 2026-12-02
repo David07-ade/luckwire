@@ -23,22 +23,22 @@
     let pegs = '';
     for (let r = 0; r < STEPS; r++) {
       const off = r % 2 ? 20 : 0;
-      for (let x = L + off; x <= R; x += 40) pegs += `<circle cx="${x}" cy="${TOP + r * DY}" r="2.6" fill="${INK}" opacity=".28"/>`;
+      for (let x = L + off; x <= R; x += 40) pegs += `<circle class="peg" cx="${x}" cy="${TOP + r * DY}" r="2.6" fill="${INK}" opacity=".28"/>`;
       pegs += `<text x="18" y="${TOP + r * DY + 4}" class="th-bit" data-r="${r}">${st[r].bit}</text>`;
     }
     const final = st[STEPS - 1].rem;
     let cups = '';
     if (pool <= 30) {
       const cw = Math.min(46, (R - L) / pool - 4);
-      for (let i = 0; i < pool; i++) cups += `<rect ${i === final ? 'class="th-slot"' : ''} x="${xOf(i, pool) - cw / 2}" y="${land - 6}" width="${cw}" height="44" rx="${Math.min(10, cw / 3)}" fill="#fff" stroke="${INK}" stroke-width="${cw > 14 ? 4 : 2}"/>`;
-    } else cups = `<rect class="th-slot" x="${xOf(final, pool) - 30}" y="${land - 6}" width="60" height="44" rx="10" fill="#fff" stroke="${INK}" stroke-width="4"/>`;
+      for (let i = 0; i < pool; i++) cups += `<rect class="cup${i === final ? ' th-slot' : ''}" x="${xOf(i, pool) - cw / 2}" y="${land - 6}" width="${cw}" height="44" rx="${Math.min(10, cw / 3)}" fill="#fff" stroke="${INK}" stroke-width="${cw > 14 ? 4 : 2}"/>`;
+    } else cups = `<rect class="cup th-slot" x="${xOf(final, pool) - 30}" y="${land - 6}" width="60" height="44" rx="10" fill="#fff" stroke="${INK}" stroke-width="4"/>`;
     el.innerHTML = `
       <svg class="theatre" viewBox="0 0 ${W} ${H}" role="img" aria-label="Draw animation: seed ${seed} mod ${pool} = ${final}">
-        <rect x="6" y="6" width="${W - 12}" height="${H - 12}" rx="26" fill="#fff" stroke="${INK}" stroke-width="5"/>
+        <rect class="th-board" x="6" y="6" width="${W - 12}" height="${H - 12}" rx="26" fill="#fff" stroke="${INK}" stroke-width="5"/>
         ${pegs}
         <polyline class="th-trail" points="${pts.map((p) => p.join(',')).join(' ')}" fill="none" stroke="#2F5BFF" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/>
         ${cups}
-        <g class="th-marble" transform="translate(${pts[0][0]},${pts[0][1]})"><circle r="15" fill="#FF4F9A" stroke="${INK}" stroke-width="4"/><circle cx="-5" cy="-5" r="4.5" fill="#fff" opacity=".8"/></g>
+        <g class="th-marble" transform="translate(${pts[0][0]},${pts[0][1]})"><circle class="marble-body" r="15" fill="#FF4F9A" stroke="${INK}" stroke-width="4"/><circle cx="-5" cy="-5" r="4.5" fill="#fff" opacity=".8"/></g>
       </svg>
       <div class="th-read"><span>seed <b>${seed.toLocaleString('en')}</b> mod <b>${pool.toLocaleString('en')}</b></span><span>position <b>${final}</b>${caption ? ` · ${caption}` : ''}</span></div>`;
     const svg = el.querySelector('svg');
@@ -60,14 +60,14 @@
     }
     function done() {
       setAt(pts.length - 1);
-      slot.setAttribute('fill', '#FFD23F');
+      slot.classList.add('won');
       el.classList.add('landed');
     }
     setAt(0);
     return {
       final,
       play() {
-        el.classList.remove('landed'); slot.setAttribute('fill', '#fff');
+        el.classList.remove('landed'); slot.classList.remove('won');
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return Promise.resolve(final); }
         const total = 2600, t0 = performance.now(), n = pts.length - 1;
         return new Promise((res) => {

@@ -160,76 +160,6 @@
   }
 
   // ---- views -------------------------------------------------------------
-  function notDeployed() {
-    main.innerHTML = `<section class="hero"><div><h1>Giveaways nobody can <span class="sticker">rig.</span></h1><p class="lede">Luckwire is being wired up on X Layer. Meanwhile, try the free picker.</p><div class="actions"><a class="btn big" href="#/pick">Pick a winner for free</a></div></div><div class="hero-art" id="hero-th"></div></section>`;
-    const th = Theatre.mount($('#hero-th'), { seed: 11295915, pool: 14, caption: 'demo' }); th.play();
-  }
-
-  async function home() {
-    main.innerHTML = `
-      <section class="hero">
-        <div>
-          <h1>Giveaways nobody can <span class="sticker">rig.</span></h1>
-          <p class="lede">Lock the prize onchain, let your X followers enter, and a TapeOut circuit picks the winner. Anyone can re-run the draw and get the same answer.</p>
-          <div class="actions">
-            <a class="btn big" href="#/new">Start a giveaway</a>
-            <a class="btn big ghost" href="#/pick">Pick a winner for free</a>
-          </div>
-        </div>
-        <div class="hero-art"><div id="hero-th"></div></div>
-      </section>
-      <section class="wall" id="wall" aria-label="Live numbers">
-        <div class="stat"><b id="w-g">…</b>giveaways</div>
-        <div class="stat"><b id="w-e">…</b>entries</div>
-        <div class="stat"><b id="w-p">…</b>paid out</div>
-      </section>
-      <div class="ticker" id="ticker" hidden><div class="ticker-track" id="ticker-track"></div></div>
-      <h2 id="how">How the draw works</h2>
-      <ol class="steps">
-        <li><h3>The prize is locked</h3><p>OKB, USD₮0 or USDC goes into the contract first. Once someone enters, the host can't take it back.</p></li>
-        <li><h3>People enter</h3><p>With OKX Wallet, or the host adds the wallets that replied on X. Every entry is public.</p></li>
-        <li><h3>A future block sets the seed</h3><p>Nobody knows it while entries are open. Not the host, not us.</p></li>
-        <li><h3>A circuit picks</h3><p>5,160 NAND gates on TapeOut compute seed mod entries. The winner is paid in the same transaction.</p></li>
-      </ol>
-      <h2>Giveaways</h2>
-      <ul class="tickets" id="list"><li class="empty">Loading giveaways from X Layer…</li></ul>
-      <div class="split" style="margin-top:3.5rem">
-        <section class="card" style="background:var(--mint)">
-          <h2>Running a giveaway in the replies?</h2>
-          <p>Paste the replies into the free picker. It picks a winner with the same circuit and gives you a link anyone can check.</p>
-          <a class="btn ink" href="#/pick">Open the free picker</a>
-        </section>
-        <section><h2 style="margin-top:0">Hall of Hosts</h2><ol class="hosts" id="hosts"><li>Loading…</li></ol><p style="margin-top:1rem"><a href="#/hosts">See every host</a></p></section>
-      </div>`;
-    const heroEl = $('#hero-th');
-    try {
-      const { count, list } = await loadAll();
-      const t = totals(list);
-      $('#w-g').textContent = count.toLocaleString('en');
-      $('#w-e').textContent = t.entries.toLocaleString('en');
-      $('#w-p').textContent = Object.keys(t.paid).length ? Object.entries(t.paid).map(([k, v]) => `${fmtN(v)} ${k}`).join(' + ') : '0';
-      const recent = list.flatMap((x) => x.picks.map((p) => ({ x, p }))).slice(0, 12);
-      if (recent.length) {
-        const items = recent.map(({ x, p }) => `<span>${short(p.winner)} won <b>${fmt(p.amount, x.g.token)}</b> in “${esc(x.g.title)}”</span>`).join('');
-        $('#ticker-track').innerHTML = items + items; $('#ticker').hidden = false;
-        const { x, p } = recent[0];
-        const th = Theatre.mount(heroEl, { seed: Number(p.seed), pool: Number(p.pool), caption: `<a href="#/g/${x.id}">latest draw</a>` });
-        th.play();
-      } else {
-        Theatre.mount(heroEl, { seed: 11295915, pool: 14, caption: 'demo draw' }).play();
-      }
-      const L = $('#list');
-      L.innerHTML = list.length ? list.slice(0, 20).map((x) => {
-        const [cls, line] = stateOf(x);
-        return `<li><a href="#/g/${x.id}"><span class="t-dot ${cls}"></span><span class="t-title">${esc(x.g.title || 'Giveaway #' + x.id)}</span><span class="t-prize">${fmt(x.g.prize, x.g.token)}</span><span class="t-meta">${line}</span></a></li>`;
-      }).join('') : `<li class="empty">No giveaways yet. <a href="#/new">Start the first one.</a></li>`;
-      renderHosts($('#hosts'), list, 5);
-    } catch (e) {
-      Theatre.mount(heroEl, { seed: 11295915, pool: 14, caption: 'demo draw' }).play();
-      $('#list').innerHTML = `<li class="empty">Couldn't reach X Layer: ${esc(errText(e))}. Refresh to try again.</li>`;
-    }
-  }
-
   function renderHosts(el, list, limit) {
     const by = new Map();
     for (const x of list) {
@@ -241,11 +171,6 @@
     const rows = [...by.values()].sort((a, b) => b.n - a.n || Object.values(b.paid)[0] - Object.values(a.paid)[0]).slice(0, limit);
     el.innerHTML = rows.length ? rows.map((h) => `<li><a class="mono" href="${addrUrl(h.host)}" rel="noopener">${short(h.host)}</a><span><b>${h.n}</b> ${h.n === 1 ? 'giveaway' : 'giveaways'}, ${Object.entries(h.paid).map(([k, v]) => `${fmtN(v)} ${k}`).join(' + ')}</span></li>`).join('')
       : `<li>No hosts yet. Be the first.</li>`;
-  }
-
-  async function hostsView() {
-    main.innerHTML = `<h1>Hall of Hosts</h1><p class="lede">The hosts who locked real prizes on Luckwire, ranked by giveaways run.</p><ol class="hosts" id="hosts"><li>Loading…</li></ol>`;
-    try { renderHosts($('#hosts'), (await loadAll()).list, 100); } catch (e) { $('#hosts').innerHTML = `<li>${esc(errText(e))}</li>`; }
   }
 
   // ---- create ------------------------------------------------------------
@@ -522,128 +447,32 @@
     cv.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'luckwire-winner.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
   }
 
-  // ---- free fair picker ---------------------------------------------------
-  const b64u = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-  async function pack(obj) { const s = new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('deflate-raw')); return b64u(new Uint8Array(await new Response(s).arrayBuffer())); }
-  async function unpack(str) { const s = new Blob([unb64u(str)]).stream().pipeThrough(new DecompressionStream('deflate-raw')); return JSON.parse(await new Response(s).text()); }
-  function parseEntries(text) {
-    const seen = new Set(), out = [];
-    for (let line of text.split(/\r?\n/)) {
-      line = line.trim(); if (!line) continue;
-      const k = line.toLowerCase(); if (seen.has(k)) continue; seen.add(k); out.push(line.slice(0, 80));
-    }
-    return out;
-  }
-  async function pickWinners(entries, winners, blockHash) {
-    const listHash = ethers.keccak256(ethers.toUtf8Bytes(entries.join('\n')));
-    const swap = new Map(); const at = (i) => (swap.has(i) ? swap.get(i) : i);
-    const picks = []; let allOnchain = true;
-    for (let k = 0; k < Math.min(winners, entries.length); k++) {
-      const pool = entries.length - k;
-      const seed = Number(BigInt(ethers.keccak256(coder.encode(['bytes32', 'bytes32', 'uint256'], [blockHash, listHash, k]))) & 0xffffffn);
-      const r = await runCircuit(seed, pool); allOnchain = allOnchain && r.onchain;
-      const pos = at(r.out); swap.set(r.out, at(pool - 1));
-      picks.push({ name: entries[pos], position: pos, seed, pool, out: r.out });
-    }
-    return { listHash, picks, allOnchain };
-  }
-
-  function pickForm() {
-    main.innerHTML = `
-      <div class="split">
-        <div>
-          <h1>Pick a winner, <span class="sticker" style="background:var(--mint)">provably.</span></h1>
-          <p class="lede">Paste your giveaway replies, one per line. A future block on X Layer sets the seed and the TapeOut circuit picks. You get a link anyone can check.</p>
-          <form id="pick" class="card" novalidate>
-            <label>Entries <span class="hint">One per line: handles, wallets, anything. Duplicates are removed.</span><textarea name="list" required placeholder="@ade_onchain&#10;@marble_mia&#10;@0xkofi"></textarea></label>
-            <label>Winners<input name="winners" type="number" min="1" max="20" value="1"></label>
-            <p class="err" id="perr" role="alert" style="margin:0"></p>
-            <div><button class="btn big" type="submit">Pick fairly</button></div>
-          </form>
-        </div>
-        <div class="stack" style="padding-top:5.5rem">
-          <div id="board"></div>
-          <div class="note"><b>Free, and no wallet needed.</b> The list is fixed before the seed block exists, so the pick can't be predicted. For a prize that's locked and paid automatically, <a href="#/new">start a full giveaway</a>.</div>
-        </div>
-      </div>`;
-    Theatre.mount($('#board'), { seed: 0, pool: 10, caption: 'waiting for entries' });
-    $('#pick').addEventListener('submit', async (ev) => {
-      ev.preventDefault();
-      const f = ev.target, err = $('#perr'); err.textContent = '';
-      const entries = parseEntries(f.list.value), winners = Math.max(1, Math.min(20, Number(f.winners.value) || 1));
-      if (entries.length < 2) return (err.textContent = 'Paste at least two entries, one per line.');
-      if (entries.length > 2000) return (err.textContent = 'The free picker takes up to 2,000 entries. Start a full giveaway for more.');
-      const btn = f.querySelector('button'); btn.disabled = true;
-      try {
-        btn.textContent = 'Waiting for the seed block…';
-        const start = await read.getBlockNumber(); const target = start + 2;
-        let block = null;
-        for (let i = 0; i < 40 && !block; i++) {
-          if ((await read.getBlockNumber()) >= target) block = await read.getBlock(target).catch(() => null);
-          if (!block) await new Promise((r) => setTimeout(r, 900));
-        }
-        if (!block) throw new Error('X Layer did not produce the seed block in time. Try again.');
-        const data = await pack({ v: 1, e: entries, w: winners });
-        location.hash = `#/pick/${target}/${data}`;
-      } catch (e) { err.textContent = errText(e); btn.disabled = false; btn.textContent = 'Pick fairly'; }
-    });
-  }
-
-  async function pickResult(blockNo, data) {
-    main.innerHTML = `<p class="muted">Re-running the draw…</p>`;
-    let obj, block;
-    try { obj = await unpack(data); block = await read.getBlock(blockNo); } catch { obj = null; }
-    if (!obj || !block) { main.innerHTML = `<h1>This pick link is broken</h1><p class="lede">It may have been cut off when it was copied. Ask for the full link.</p><a class="btn" href="#/pick">Make a new pick</a>`; return; }
-    const { listHash, picks, allOnchain } = await pickWinners(obj.e, obj.w, block.hash);
-    const when = new Date(Number(block.timestamp) * 1000).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' });
-    const tweet = `Picked ${picks.length === 1 ? 'the winner' : picks.length + ' winners'} from ${obj.e.length} entries with @luck_wire. Anyone can check the draw:`;
-    main.innerHTML = `
-      <div class="gv">
-        <div>
-          <p class="status done">Picked at X Layer block ${blockNo}, ${esc(when)}</p>
-          <h1>${picks.length === 1 ? 'The winner is' : 'The winners are'}</h1>
-          ${picks.map((p, i) => `<div class="prize" style="font-size:clamp(2rem,6vw,3.4rem);${i ? 'background:var(--card)' : ''}">${esc(p.name)}</div>`).join('<br>')}
-          <div class="actions">
-            <a class="btn" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(tweet)}&url=${encodeURIComponent(location.href)}">Post the result on X</a>
-            <button class="btn ghost" id="copy">Copy proof link</button>
-          </div>
-          <section class="card">
-            <h2>Check it yourself</h2>
-            <dl class="proof" style="display:grid;grid-template-columns:max-content 1fr;gap:.35rem 1rem;margin:0">
-              <dt>Entries</dt><dd>${obj.e.length}, fixed before the seed block existed</dd>
-              <dt>List fingerprint</dt><dd class="mono">${listHash}</dd>
-              <dt>Seed block</dt><dd class="mono">${blockNo}: ${block.hash}</dd>
-              <dt>Circuit</dt><dd>${allOnchain ? `TapeOut DRAW circuit #${C.drawCircuitId}, run live on X Layer just now` : 'seed mod entries (the TapeOut circuit was not reachable, so this used the same rule locally)'}</dd>
-            </dl>
-            <p class="muted" style="margin:1rem 0 0;font-size:.92rem">A free pick proves the math. It can't prove the host didn't try again with a fresh link, so check the time above against the giveaway post. A full Luckwire giveaway locks entries onchain first, which rules that out.</p>
-          </section>
-          <section class="card" style="margin-top:1.6rem"><h2>All ${obj.e.length} entries</h2><ol class="mono" id="entrants">${obj.e.map((e, i) => `<li${picks.some((p) => p.position === i) ? ' class="won"' : ''}>${esc(e)}</li>`).join('')}</ol></section>
-        </div>
-        <div><div id="board"></div><p class="muted" style="margin-top:.8rem;font-size:.92rem">This is the circuit's real computation: 24 steps, one per row. The marble lands on the winner's position.</p></div>
-      </div>`;
-    const first = picks[0];
-    Theatre.mount($('#board'), { seed: first.seed, pool: first.pool, caption: `entry #${first.position + 1}` }).play().then(confetti);
-    $('#copy').addEventListener('click', () => navigator.clipboard.writeText(location.href).then(() => toast('Proof link copied.')));
-  }
+  // ---- pages, theme, nav ------------------------------------------------
+  const P = window.LWPages({ $, main, esc, short, fmt, fmtN, tokenOf, addrUrl, read, lwRead, C, ethers, coder, Theatre, GateGrid, toast, errText, confetti, runCircuit, loadAll, stateOf, totals, renderHosts, packInput });
+  const themeBtn = $('#theme');
+  const syncTheme = () => { const d = document.documentElement.dataset.theme === 'dark'; themeBtn.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); document.querySelector('meta[name=theme-color]').content = d ? '#130C31' : '#F3EEFF'; };
+  themeBtn.addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; localStorage.setItem('lw-theme', t); syncTheme(); });
+  syncTheme();
+  addEventListener('scroll', () => $('#bar').classList.toggle('scrolled', scrollY > 8), { passive: true });
+  const needsChain = (fn) => (...a) => (lwRead ? fn(...a) : (main.innerHTML = `<div class="page"><h1>Almost wired up</h1><p class="lede">Giveaways go live on X Layer shortly. The free picker works right now.</p><a class="btn big" href="#/pick">Open the free picker</a></div>`));
 
   // ---- router ------------------------------------------------------------
   function render() {
-    clearInterval(tick);
-    const h = location.hash;
+    clearInterval(tick); P.clearTimers();
+    const h = location.hash || '#/';
+    const route = (h.match(/^#\/([a-z]*)/) || [])[1] || 'home';
+    document.querySelectorAll('[data-r]').forEach((a) => a.classList.toggle('on', a.dataset.r === route || (route === 'g' && a.dataset.r === 'giveaways')));
     let m;
-    if ((m = h.match(/^#\/pick\/(\d+)\/([A-Za-z0-9_-]+)$/))) return pickResult(Number(m[1]), m[2]);
-    if (h === '#/pick') return pickForm();
-    if (!lwRead) return notDeployed();
-    if ((m = h.match(/^#\/g\/(\d+)$/))) return giveawayView(Number(m[1]));
-    if (h === '#/new') return createView();
-    if (h === '#/hosts') return hostsView();
-    return home().then(() => h === '#how' && $('#how')?.scrollIntoView());
+    if ((m = h.match(/^#\/pick\/(\d+)\/([A-Za-z0-9_-]+)$/))) return P.pickResult(Number(m[1]), m[2]);
+    if (h === '#/pick') return P.pickForm();
+    if (h === '#/dashboard') return P.dashboard();
+    if (h === '#/how') return P.how();
+    if (h === '#/giveaways' || h === '#/hosts') return needsChain(P.giveaways)();
+    if ((m = h.match(/^#\/g\/(\d+)$/))) return needsChain(giveawayView)(Number(m[1]));
+    if (h === '#/new') return needsChain(createView)();
+    return P.home();
   }
-  window.addEventListener('hashchange', () => {
-    if (location.hash === '#how' && $('#how')) { $('#how').scrollIntoView({ behavior: 'smooth' }); return; }
-    render(); main.focus({ preventScroll: true }); window.scrollTo(0, 0);
-  });
+  window.addEventListener('hashchange', () => { render(); main.focus({ preventScroll: true }); window.scrollTo(0, 0); });
   if (C.luckwire) $('#foot-addrs').innerHTML = `Contract <a class="mono" href="${addrUrl(C.luckwire)}" rel="noopener">${short(C.luckwire)}</a>.`;
   render();
 })();

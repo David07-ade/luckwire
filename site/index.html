@@ -13,31 +13,49 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="app.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem('lw-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="bar">
-    <a class="brand" href="#/" aria-label="Luckwire home">
-      <svg viewBox="-130 -130 260 260" aria-hidden="true"><g stroke="#1A1038" stroke-width="12" stroke-linejoin="round"><path transform="rotate(-45)" d="M-33-26V-48A33 33 0 0 1 33-48V-26Z" fill="#2F5BFF"/><path transform="rotate(45)" d="M-33-26V-48A33 33 0 0 1 33-48V-26Z" fill="#FF7A1A"/><path transform="rotate(135)" d="M-33-26V-48A33 33 0 0 1 33-48V-26Z" fill="#FF4F9A"/><path transform="rotate(225)" d="M-33-26V-48A33 33 0 0 1 33-48V-26Z" fill="#FFD23F"/></g><circle r="16" fill="#fff" stroke="#1A1038" stroke-width="10"/></svg>
-      Luckwire
-    </a>
-    <nav aria-label="Main">
-      <a href="#/pick" class="nav-link">Free picker</a>
-      <a href="#/hosts" class="nav-link">Hall of Hosts</a>
-      <a href="#/new" class="btn small">Start a giveaway</a>
-      <button id="connect" class="btn small ghost" type="button">Connect</button>
-    </nav>
+  <header class="bar" id="bar">
+    <div class="bar-in">
+      <a class="brand" href="#/" aria-label="Luckwire home">
+        <svg viewBox="-130 -130 260 260" aria-hidden="true"><g stroke="#1A1038" stroke-width="12" stroke-linejoin="round"><path transform="rotate(-45)" d="M-33-26V-48A33 33 0 0 1 33-48V-26Z" fill="#2F5BFF"/><path transform="rotate(45)" d="M-33-26V-48A33 33 0 0 1 33-48V-26Z" fill="#FF7A1A"/><path transform="rotate(135)" d="M-33-26V-48A33 33 0 0 1 33-48V-26Z" fill="#FF4F9A"/><path transform="rotate(225)" d="M-33-26V-48A33 33 0 0 1 33-48V-26Z" fill="#FFD23F"/></g><circle r="16" fill="#fff" stroke="#1A1038" stroke-width="10"/></svg>
+        Luckwire
+      </a>
+      <nav class="links" aria-label="Main">
+        <a href="#/" data-r="home">Home</a>
+        <a href="#/pick" data-r="pick">Free picker</a>
+        <a href="#/giveaways" data-r="giveaways">Giveaways</a>
+        <a href="#/dashboard" data-r="dashboard">Dashboard</a>
+        <a href="#/how" data-r="how">How it works</a>
+      </nav>
+      <div class="tools">
+        <button class="theme" id="theme" type="button" aria-label="Switch to dark mode"><span class="knob"></span></button>
+        <a href="#/new" class="btn small start">Start a giveaway</a>
+        <button id="connect" class="btn small ghost" type="button">Connect</button>
+      </div>
+    </div>
   </header>
   <main id="main" tabindex="-1"></main>
   <footer class="foot">
     <p>Winners are picked by a TapeOut circuit of 5,160 NAND gates on X Layer. <span id="foot-addrs"></span></p>
     <p><a href="https://x.com/luck_wire" rel="noopener">@luck_wire on X</a></p>
   </footer>
+  <nav class="tabbar" aria-label="Sections">
+    <a href="#/" data-r="home"><i>⌂</i>Home</a>
+    <a href="#/pick" data-r="pick"><i>✦</i>Picker</a>
+    <a href="#/giveaways" data-r="giveaways"><i>🎟</i>Drops</a>
+    <a href="#/dashboard" data-r="dashboard"><i>◎</i>Live</a>
+    <a href="#/new" data-r="new"><i>＋</i>Start</a>
+  </nav>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="vendor/ethers.umd.min.js"></script>
   <script src="config.js"></script>
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.write('<script src="config.local.js"><\/script>')</script>
   <script src="theatre.js"></script>
+  <script src="gates.js"></script>
+  <script src="pages.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
