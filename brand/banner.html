@@ -1,64 +1,63 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
 <style>
+  @font-face { font-family: 'Bricolage Grotesque'; src: url('../../luckwire-video/assets/fonts/bricolage-latin.woff2') format('woff2'); font-weight: 200 800; }
   html,body{margin:0;background:#F3EEFF}
   #b{position:relative;width:1500px;height:500px;overflow:hidden;background:#F3EEFF;font-family:'Bricolage Grotesque',sans-serif;color:#1A1038}
   svg{position:absolute;inset:0}
-  .t{position:absolute;left:110px;top:70px;width:700px}
-  h1{font-size:96px;line-height:.92;letter-spacing:-.045em;margin:0;font-weight:800}
-  p{font-size:27px;margin:26px 0 0;font-weight:500;color:#3A2F66;letter-spacing:-.01em}
-  .chip{display:inline-block;background:#1A1038;color:#fff;border-radius:999px;padding:8px 18px;font-size:21px;margin-right:10px;margin-top:22px;font-weight:500}
-  .chip b{color:#FFD23F;font-weight:800}
+  .t{position:absolute;left:96px;top:58px;width:760px}
+  h1{font-size:92px;line-height:.9;letter-spacing:-.05em;margin:0;font-weight:800}
+  .chip{display:inline-block;margin-top:10px;padding:4px 22px 12px;background:#FF7A1A;border:6px solid #1A1038;border-radius:24px;box-shadow:9px 9px 0 #1A1038;transform:rotate(-3deg);font-size:84px;font-weight:800;letter-spacing:-.05em;line-height:1}
+  p{font-size:28px;margin:30px 0 0;font-weight:600;letter-spacing:-.01em}
+  p span{display:inline-block;background:#1A1038;color:#fff;border-radius:14px;padding:6px 16px;margin-right:10px}
+  p b{color:#FFD23F}
 </style></head>
 <body>
 <div id="b">
-  <svg width="1500" height="500" viewBox="0 0 1500 500" id="board"></svg>
+  <svg width="1500" height="500" viewBox="0 0 1500 500" id="art"></svg>
   <div class="t">
-    <h1>Giveaways nobody can rig.</h1>
-    <p>The prize is locked onchain. A circuit picks the winner.</p>
-    <span class="chip">Built on <b>X Layer</b></span><span class="chip">Drawn by <b>TapeOut</b> circuits</span>
+    <h1>Giveaways nobody<br>can rig. Picked by</h1>
+    <div class="chip">a circuit.</div>
+    <p><span>Built on <b>X Layer</b></span><span>Drawn by <b>TapeOut</b></span></p>
   </div>
 </div>
 <script>
-  // Pachinko-style peg board on the right: rows of pegs (gates), marbles falling.
-  const C = ['#2F5BFF', '#FF7A1A', '#FF4F9A', '#FFD23F', '#22D3A0'];
+  const INK = '#1A1038', C = ['#2F5BFF', '#FF7A1A', '#22D3A0', '#FFD23F', '#FF4F9A'];
   let s = '';
-  // soft blobs
-  s += `<circle cx="1250" cy="40" r="230" fill="#E4D9FF"/><circle cx="1420" cy="470" r="160" fill="#FFE3F0"/>`;
-  const x0 = 1190, y0 = 34, dx = 50, dy = 39, rows = 9;
-  const peg = [];
-  for (let r = 0; r < rows; r++) for (let i = 0; i <= r; i++) {
-    const x = x0 - r * dx / 2 + i * dx, y = y0 + r * dy;
-    peg.push([x, y]);
-    s += `<circle cx="${x}" cy="${y}" r="8" fill="#1A1038"/>`;
+  // big colour fields behind the machine
+  s += `<circle cx="1230" cy="250" r="300" fill="#FFD23F"/>`;
+  s += `<circle cx="1480" cy="40" r="120" fill="#FF4F9A" stroke="${INK}" stroke-width="6"/>`;
+  s += `<circle cx="880" cy="480" r="62" fill="#22D3A0" stroke="${INK}" stroke-width="6"/>`;
+  // hopper full of entry marbles
+  const CX = 1230;
+  s += `<path d="M${CX - 120} 26 H${CX + 120} L${CX + 34} 112 H${CX - 34} Z" fill="#fff" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  const marble = (x, y, c, r = 15) => `<circle cx="${x + 4}" cy="${y + 4}" r="${r}" fill="${INK}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${INK}" stroke-width="4"/><circle cx="${x - r / 3}" cy="${y - r / 3}" r="${r / 3.6}" fill="#fff" opacity=".8"/>`;
+  for (let k = 0; k < 7; k++) s += marble(CX - 84 + k * 28, 50 + (k % 2) * 6, C[k % 5], 13);
+  // NAND-gate pegs, 6 rows
+  const TOP = 140, DY = 40, DX = 34, ROWS = 6, BITS = [1, 0, 1, 1, 0, 1];
+  const gate = (x, y) => `<g transform="translate(${x},${y}) rotate(180)"><path d="M-12,-9 V0 A12 12 0 0 0 12,0 V-9 Z" fill="${INK}"/><circle cx="0" cy="17" r="4.5" fill="#FFD23F" stroke="${INK}" stroke-width="3"/></g>`;
+  for (let r = 0; r < ROWS; r++) for (let i = 0; i <= r; i++) s += gate(CX + DX * (2 * i - r), TOP + r * DY);
+  // the winning marble's path
+  let x = CX, y = 112, d = `M ${x} ${y}`;
+  BITS.forEach((b, r) => { const nx = x + (b ? DX : -DX), ny = TOP + r * DY + 30; d += ` Q ${x + (b ? DX : -DX) * 0.2} ${ny - 34} ${nx} ${ny}`; x = nx; });
+  s += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="4" stroke-dasharray="1 11" stroke-linecap="round"/>`;
+  // cups
+  const cupY = TOP + ROWS * DY + 6;
+  for (let j = -3; j <= 3; j++) {
+    const cx = CX + 2 * DX * j, win = Math.abs(cx - x) < 1;
+    s += `<rect x="${cx - 26 + 5}" y="${cupY + 5}" width="52" height="${win ? 78 : 58}" rx="10" fill="${INK}"/>`;
+    s += `<rect x="${cx - 26}" y="${cupY}" width="52" height="${win ? 78 : 58}" rx="10" fill="${win ? '#FF7A1A' : '#fff'}" stroke="${INK}" stroke-width="5"/>`;
   }
-  // marble path through the board (a real-looking zig-zag)
-  const bits = [1, 0, 1, 1, 0, 1, 0, 0, 1];
-  let x = x0, y = y0 - 30, path = `M ${x} ${y}`;
-  bits.forEach((b, r) => { y = y0 + r * dy + 22; x += (b ? 1 : -1) * dx / 2; path += ` Q ${x - (b ? 1 : -1) * 14} ${y - 26} ${x} ${y}`; });
-  s += `<path d="${path}" fill="none" stroke="#2F5BFF" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/>`;
-  // landing cups
-  const cupY = y0 + rows * dy + 10;
-  for (let i = 0; i <= rows; i++) {
-    const cx = x0 - rows * dx / 2 + i * dx;
-    const win = Math.abs(cx - x) < 2;
-    s += `<rect x="${cx - 21}" y="${cupY}" width="42" height="${win ? 64 : 40}" rx="9" fill="${win ? '#FFD23F' : '#FFFFFF'}" stroke="#1A1038" stroke-width="4"/>`;
-    if (win) s += `<text x="${cx}" y="${cupY + 44}" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="22" fill="#1A1038">★</text>`;
+  s += marble(x, cupY - 4, '#FF4F9A', 19);
+  // confetti burst around the winning cup
+  for (let k = 0; k < 12; k++) {
+    const side = k % 2 ? 1 : -1, a = -Math.PI / 2 + side * (0.95 + (k >> 1) * 0.13), rr = 62 + (k % 3) * 14;
+    const cx = x + Math.cos(a) * rr * 1.3, cy = cupY - 10 + Math.sin(a) * rr * .8;
+    s += `<rect x="${cx}" y="${cy}" width="${k % 2 ? 14 : 9}" height="${k % 2 ? 7 : 14}" rx="2" fill="${C[k % 5]}" stroke="${INK}" stroke-width="2" transform="rotate(${k * 41} ${cx} ${cy})"/>`;
   }
-  // marbles: one landing, others mid-air
-  const marble = (cx, cy, c, r = 15) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" stroke="#1A1038" stroke-width="4"/><circle cx="${cx - r / 3}" cy="${cy - r / 3}" r="${r / 3.4}" fill="#fff" opacity=".7"/>`;
-  s += marble(x, cupY - 6, '#FF4F9A', 17);
-  s += marble(x0 + 20, y0 + 2 * dy - 20, '#FF7A1A');
-  s += marble(x0 - 64, y0 + 4 * dy - 22, '#22D3A0');
-  s += marble(x0 + 92, y0 + 6 * dy - 20, '#2F5BFF');
-  s += marble(x0 - 30, y0 - 12, '#FFD23F', 13);
-  // confetti near the winning cup
-  for (let k = 0; k < 22; k++) {
-    const a = (k / 22) * Math.PI * 2, rr = 46 + (k % 4) * 14;
-    const cx = x + Math.cos(a) * rr, cy = cupY + 6 + Math.sin(a) * rr * .55 - 20;
-    s += `<rect x="${cx}" y="${cy}" width="9" height="${k % 2 ? 4 : 9}" rx="2" fill="${C[k % 5]}" transform="rotate(${k * 37} ${cx} ${cy})"/>`;
-  }
-  document.getElementById('board').innerHTML = s;
+  // the clover mark as a sticker in the corner of the machine
+  const leaf = (rot, fill) => `<g transform="rotate(${rot})"><path d="M -33,-26 L -33,-48 A 33 33 0 0 1 33,-48 L 33,-26 Z" fill="${fill}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/><circle cx="0" cy="-89" r="10" fill="${fill}" stroke="${INK}" stroke-width="6"/></g>`;
+  s += `<g transform="translate(990 120) scale(.62) rotate(-12)"><circle r="120" fill="#fff" stroke="${INK}" stroke-width="8"/>${leaf(-45, '#2F5BFF')}${leaf(45, '#FF7A1A')}${leaf(135, '#FF4F9A')}${leaf(225, '#FFD23F')}<circle r="13" fill="#fff" stroke="${INK}" stroke-width="7"/></g>`;
+  document.getElementById('art').innerHTML = s;
 </script>
 </body></html>
