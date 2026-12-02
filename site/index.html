@@ -12,11 +12,23 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="app.css">
-  <script>document.documentElement.dataset.theme = localStorage.getItem('lw-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
+  <link rel="preconnect" href="https://rpc.xlayer.tech" crossorigin>
+  <link rel="dns-prefetch" href="https://rpc.xlayer.tech">
+  <!-- build:css --><link rel="stylesheet" href="/app.min.css?v=010a7f490f"><!-- /build:css -->
+  <script>
+    document.documentElement.dataset.theme = localStorage.getItem('lw-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    // the theme switch works from first paint, before the app scripts arrive
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('#theme'); if (!b) return;
+      var d = document.documentElement, t = d.dataset.theme === 'dark' ? 'light' : 'dark';
+      d.dataset.theme = t; localStorage.setItem('lw-theme', t);
+      var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'dark' ? '#130C31' : '#F3EEFF';
+      b.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    });
+  </script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -41,7 +53,7 @@
     </div>
   </header>
   <div id="flag-banner" class="flag-banner" role="status" hidden></div>
-  <main id="main" tabindex="-1"></main>
+  <main id="main" tabindex="-1"><div class="boot" aria-hidden="true"><div class="boot-line w60"></div><div class="boot-line w40"></div><div class="boot-card"></div></div></main>
   <footer class="foot">
     <div class="foot-top">
       <div class="foot-brand">
@@ -50,7 +62,7 @@
         <a class="btn small ghost" href="https://x.com/luck_wire" rel="noopener" target="_blank">Follow @luck_wire on 𝕏</a>
       </div>
       <nav class="foot-col" aria-label="Use Luckwire"><p>Use it</p><a href="#/pick">Free picker</a><a href="#/new">Start a giveaway</a><a href="#/giveaways">Giveaways</a><a href="#/dashboard">Live dashboard</a></nav>
-      <nav class="foot-col" aria-label="Build on Luckwire"><p>Build on it</p><a href="/docs">API docs</a><a href="/openapi.json">openapi.json</a><a href="#/how">How the draw works</a><a href="#/admin">Ops &amp; status</a></nav>
+      <nav class="foot-col" aria-label="Build on Luckwire"><p>Build on it</p><a href="/docs">API docs</a><a href="/spec">openapi.json</a><a href="#/how">How the draw works</a><a href="#/admin">Ops &amp; status</a></nav>
       <div class="foot-col"><p>Onchain</p><div class="chips" id="foot-chain"></div></div>
     </div>
     <div class="foot-bottom"><a class="status-pill" id="foot-status" href="#/admin"><i></i>Checking status…</a><span>Built on X Layer with TapeOut · no server picks the winners</span></div>
@@ -63,24 +75,10 @@
     <a href="#/new" data-r="new"><i>＋</i>Start</a>
   </nav>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script src="vendor/ethers.umd.min.js"></script>
-  <script src="config.js"></script>
-  <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.write('<script src="config.local.js"><\/script>')</script>
-  <script src="core/metrics.js"></script>
-  <script src="core/rpc.js"></script>
-  <script src="core/flags.js"></script>
-  <script src="core/fair.js"></script>
-  <script src="core/chain.js"></script>
-  <script src="core/util.js"></script>
-  <script src="core/store.js"></script>
-  <script src="core/live.js"></script>
-  <script src="core/notify.js"></script>
-  <script src="core/wallet.js"></script>
-  <script src="theatre.js"></script>
-  <script src="gates.js"></script>
-  <script src="pages/home.js"></script>
-  <script src="pages/giveaway.js"></script>
-  <script src="pages/admin.js"></script>
-  <script src="app.js"></script>
+  <!-- build:js -->
+  <script src="/vendor/ethers.umd.min.js?v=532950515f" defer></script>
+  <script src="/config.js?v=3eb855c58d" defer></script>
+  <script src="/lw.min.js?v=6bf40b576d" defer></script>
+  <!-- /build:js -->
 </body>
 </html>

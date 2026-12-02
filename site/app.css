@@ -309,7 +309,7 @@ a.chip-addr:hover { border-color: var(--mint); transform: translateX(3px); }
 .bell { position: relative; width: 2.5rem; height: 2.3rem; border: var(--line); border-radius: 999px; background: var(--card); box-shadow: 3px 3px 0 var(--edge); cursor: pointer; font-size: 1rem; padding: 0; color: var(--ink); }
 .bell:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--edge); }
 .bell b { position: absolute; top: -.45rem; right: -.45rem; min-width: 1.25rem; height: 1.25rem; padding: 0 .25rem; border-radius: 999px; background: var(--gum); color: #fff; border: 2px solid var(--edge); font: 800 .7rem/1 var(--sans); display: grid; place-items: center; }
-.inbox { position: fixed; z-index: 60; width: min(23rem, calc(100vw - 1rem)); max-height: 70vh; display: flex; flex-direction: column; background: var(--card); border: var(--line); border-radius: 18px; box-shadow: var(--pop); animation: pageIn .2s ease; }
+.inbox { position: fixed; z-index: 60; max-height: min(70vh, calc(100dvh - 9rem)); box-sizing: border-box; display: flex; flex-direction: column; background: var(--card); border: var(--line); border-radius: 18px; box-shadow: var(--pop); animation: pageIn .2s ease; }
 .inbox-head, .inbox-foot { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .75rem 1rem; }
 .inbox-head { border-bottom: 2px solid var(--soft); }
 .inbox-foot { border-top: 2px solid var(--soft); flex-wrap: wrap; font-size: .88rem; }
@@ -352,3 +352,12 @@ body.offline .bar { box-shadow: inset 0 -4px 0 var(--bad); }
 .tag.event { background: var(--mint); color: #1A1038; }
 .ops .split { gap: 1rem; }
 .foot-col .chip-addr { width: auto; background-image: none; }
+
+/* ---------- boot skeleton + tap responsiveness ---------- */
+.boot { padding: 2.5rem 0; display: grid; gap: 1rem; }
+.boot-line, .boot-card { border-radius: 14px; background: linear-gradient(90deg, var(--soft) 25%, color-mix(in srgb, var(--soft) 55%, var(--paper)) 50%, var(--soft) 75%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+.boot-line { height: 2.6rem; } .boot-line.w60 { width: min(60%, 34rem); height: 3.4rem; } .boot-line.w40 { width: min(40%, 22rem); }
+.boot-card { height: 16rem; margin-top: 1rem; border-radius: 24px; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+a, button, input, select, textarea, label, summary { touch-action: manipulation; }
+.foot, .cta2 { content-visibility: auto; contain-intrinsic-size: auto 420px; }

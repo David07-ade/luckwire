@@ -15,3 +15,5 @@ window.LUCKWIRE = {
     { symbol: 'USDC', address: '0x74b7F16337b8972027F6196A17a631aC6dE26d22', decimals: 6 },
   ],
 };
+// localhost only: config.local.js may set window.LUCKWIRE_LOCAL = { ... } to point at a fork
+if (window.LUCKWIRE_LOCAL) Object.assign(window.LUCKWIRE, window.LUCKWIRE_LOCAL);

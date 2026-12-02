@@ -61,7 +61,7 @@
 
 /* layout */
 .d-layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem; margin-top: 2.5rem; align-items: start; }
-@media (max-width: 62rem) { .d-layout { grid-template-columns: 1fr; } .d-nav { display: none; } }
+
 .d-nav { position: sticky; top: 5.5rem; display: grid; gap: 1.1rem; max-height: calc(100vh - 7rem); overflow: auto; padding-bottom: 1rem; }
 .nav-group p { font: 700 .72rem var(--sans); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 .4rem .5rem; }
 .d-nav a { display: flex; align-items: center; gap: .5rem; padding: .45rem .5rem; border-radius: 10px; color: var(--ink); text-decoration: none; font-size: .85rem; transition: background .15s, transform .15s; }
@@ -145,3 +145,51 @@
 .reveal.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } .term { transform: none; } }
 @media (max-width: 40rem) { .docs .tools .btn { display: none; } .base code { font-size: .8rem; } }
+
+/* ---- phones and tablets: the endpoint list becomes a swipeable chip strip ---- */
+@media (max-width: 62rem) {
+  .d-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1.8rem; }
+  .d-eps, .d-nav { min-width: 0; }
+  .d-nav { position: sticky; top: var(--bar-h, 4.1rem); z-index: 15; display: flex; gap: .45rem; max-height: none; overflow-x: auto; overflow-y: hidden; padding: .6rem 1.25rem; margin: 0 -1.25rem; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 2px solid var(--soft); scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+  .d-nav::-webkit-scrollbar { display: none; }
+  .nav-group { display: contents; }
+  .nav-group p { display: none; }
+  .nav-group:last-child { display: none; }
+  .d-nav a { flex: none; scroll-snap-align: start; background: var(--card); border: 2px solid var(--edge); border-radius: 999px; padding: .35rem .65rem .35rem .4rem; white-space: nowrap; }
+  .d-nav a.on { transform: none; outline: none; background: var(--sun); color: #1A1038; box-shadow: 2px 2px 0 var(--edge); }
+  .d-nav a.on .np b { color: #1A1038; }
+  .ep { scroll-margin-top: 8.5rem; padding: 1rem; border-radius: 18px; box-shadow: 4px 4px 0 var(--edge); }
+  .term { transform: none; }
+}
+@media (max-width: 40rem) {
+  .d-hero { padding-top: 1.2rem; gap: 1.6rem; }
+  .ep-head { gap: .55rem; }
+  .ep-path { font-size: .95rem; }
+  .ep-head .verb { min-width: 0; }
+  .try { grid-template-columns: 1fr; padding: .85rem; }
+  .try .btn { justify-self: stretch; justify-content: center; }
+  .tabs { padding: 0 .4rem; overflow-x: auto; }
+  .tabs button { padding: .6rem .5rem; flex: none; }
+  .code-sample, .out-json { font-size: .72rem; padding: .8rem; }
+  .out-json { max-height: 18rem; }
+  .rule-steps code { font-size: .72rem; }
+  .t-checks li { grid-template-columns: auto 1fr auto; }
+  .t-checks li span { grid-column: 2 / 4; grid-row: 2; }
+}
+
+/* /spec */
+.spec-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.spec-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.spec-stats .tile:nth-child(1) { background: var(--mint); color: #1A1038; }
+.spec-stats .tile:nth-child(2) { background: var(--sun); color: #1A1038; }
+.spec-stats .tile:nth-child(1) .label, .spec-stats .tile:nth-child(2) .label { color: #3A2F66; }
+.spec-body { display: grid; gap: 1rem; margin: 1rem 0 3rem; }
+.spec-sec { background: #150E33; border: var(--line); border-radius: 18px; box-shadow: 4px 4px 0 var(--edge); overflow: hidden; }
+.spec-sec summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .85rem 1.1rem; cursor: pointer; background: #231A55; color: #EDE7FF; list-style: none; }
+.spec-sec summary::-webkit-details-marker { display: none; }
+.spec-sec summary code { font: 600 .95rem var(--mono); color: #8EA6FF; }
+.spec-sec summary span { font: 500 .75rem var(--mono); color: var(--sun); margin-left: auto; }
+.spec-sec summary::after { content: '+'; font-weight: 800; color: #B9AEE6; }
+.spec-sec[open] summary::after { content: '–'; }
+.spec-sec .code-sample { max-height: 32rem; overflow: auto; }
+.ep-desc code, .fd code, .fields code { overflow-wrap: anywhere; word-break: break-word; }

@@ -52,7 +52,15 @@
     addEventListener('resize', () => !panel.hidden && place());
     paint();
   }
-  function place() { const r = bell.getBoundingClientRect(); panel.style.top = r.bottom + 10 + 'px'; panel.style.right = Math.max(8, innerWidth - r.right - 8) + 'px'; }
+  // Keep the panel fully on screen: a sheet under the header on phones, anchored to the bell on wider screens
+  function place() {
+    const r = bell.getBoundingClientRect(), gap = 8;
+    panel.style.top = Math.round(r.bottom + 10) + 'px';
+    if (innerWidth < 640) { panel.style.left = gap + 'px'; panel.style.right = gap + 'px'; panel.style.width = 'auto'; return; }
+    const w = Math.min(368, innerWidth - 2 * gap);
+    const left = Math.min(Math.max(gap, r.right - w), innerWidth - w - gap);
+    panel.style.width = w + 'px'; panel.style.left = Math.round(left) + 'px'; panel.style.right = 'auto';
+  }
   const ago = (t) => { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.floor(s / 60)}m ago` : s < 86400 ? `${Math.floor(s / 3600)}h ago` : `${Math.floor(s / 86400)}d ago`; };
   function paint() {
     if (!bell) return;

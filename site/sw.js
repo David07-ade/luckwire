@@ -1,19 +1,26 @@
-/* Luckwire service worker.
-   - App shell (HTML, CSS, JS, icons, fonts) precached on install.
-   - Navigation: network first, cached shell when offline (hash routing means
-     every page is index.html, so How it works, the picker form and saved
-     proof links render offline; live data waits for the network).
-   - Same-origin static: network first (a deploy shows at once), cache when
-     offline. Google Fonts: cache first.
+/* Luckwire service worker. VERSION and SHELL are written by scripts/build.js.
+   - Versioned assets (?v=<content hash>): cache first. They never change under
+     the same URL, so repeat visits load instantly with no network at all.
+   - Pages: network first with a 3 s timeout, then the cached copy (offline or
+     on a bad connection the app still opens).
+   - Other same-origin files: network first, cache as the offline fallback.
    - /api/*, JSON-RPC and any POST: never cached (always live chain data). */
-const VERSION = 'lw-2026.12.02-2';
+const VERSION = 'lw-84ce8950c1';
 const SHELL = [
-  '/', '/index.html', '/app.css', '/app.js', '/config.js', '/flags.json', '/manifest.webmanifest',
-  '/vendor/ethers.umd.min.js', '/docs.html', '/docs.css', '/docs.js', '/openapi.json', '/theatre.js', '/gates.js',
-  '/core/metrics.js', '/core/rpc.js', '/core/flags.js', '/core/fair.js', '/core/chain.js', '/core/util.js',
-  '/core/store.js', '/core/live.js', '/core/notify.js', '/core/wallet.js',
-  '/pages/home.js', '/pages/giveaway.js', '/pages/admin.js',
-  '/icons/icon-192.png', '/icons/icon-512.png',
+  '/',
+  '/docs',
+  '/spec',
+  '/manifest.webmanifest',
+  '/flags.json',
+  '/openapi.json',
+  '/app.min.css?v=010a7f490f',
+  '/docs.min.css?v=273ece33b4',
+  '/docs.min.js?v=bbd60c9b43',
+  '/vendor/ethers.umd.min.js?v=532950515f',
+  '/config.js?v=3eb855c58d',
+  '/lw.min.js?v=6bf40b576d',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png'
 ];
 
 self.addEventListener('install', (e) => {
@@ -22,6 +29,9 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
+
+const pageKey = (url) => (url.pathname === '/docs' || url.pathname === '/spec' ? url.pathname : '/');
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
@@ -32,22 +42,40 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== location.origin && !fonts) return; // RPC, explorer, X: straight to network
 
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(VERSION).then((c) => c.put('/index.html', copy)); return res; })
-      .catch(async () => (url.pathname === '/docs' ? caches.match('/docs.html') : null) || caches.match('/index.html')));
+    const key = pageKey(url);
+    e.respondWith((async () => {
+      const c = await caches.open(VERSION);
+      try {
+        const res = await withTimeout(fetch(req), 3000);
+        if (res.ok) c.put(key, res.clone());
+        return res;
+      } catch {
+        return (await c.match(key)) || (await c.match('/')) || Response.error();
+      }
+    })());
     return;
   }
-  e.respondWith(caches.open(VERSION).then(async (c) => {
-    if (fonts) { const hit = await c.match(req); if (hit) return hit; }
-    try {
+
+  const versioned = url.searchParams.has('v');
+  e.respondWith((async () => {
+    const c = await caches.open(VERSION);
+    if (versioned || fonts) {
+      const hit = await c.match(req);
+      if (hit) return hit;
       const res = await fetch(req);
       if (res.ok || res.type === 'opaque') c.put(req, res.clone());
+      return res;
+    }
+    try {
+      const res = await fetch(req);
+      if (res.ok) c.put(req, res.clone());
       return res;
     } catch (err) {
       const hit = await c.match(req, { ignoreSearch: true });
       if (hit) return hit;
       throw err;
     }
-  }));
+  })());
 });
 
 // a notification click focuses the app on the right page

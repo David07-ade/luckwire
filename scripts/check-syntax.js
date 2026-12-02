@@ -3,7 +3,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const roots = ['site/core', 'site/pages', 'site/api', 'scripts'].map((d) => path.join(__dirname, '..', d));
-const files = ['site/app.js', 'site/sw.js', 'site/theatre.js', 'site/gates.js', 'site/config.js'].map((f) => path.join(__dirname, '..', f));
+const files = ['site/app.js', 'site/sw.js', 'site/docs.js', 'site/theatre.js', 'site/gates.js', 'site/config.js'].map((f) => path.join(__dirname, '..', f));
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.js') ? [path.join(d, e.name)] : []));
 for (const r of roots) files.push(...walk(r));
 let bad = 0;

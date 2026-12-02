@@ -16,6 +16,8 @@
   themeBtn.addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; localStorage.setItem('lw-theme', t); syncTheme(); });
   syncTheme();
   addEventListener('scroll', () => $('#bar').classList.toggle('scrolled', scrollY > 8), { passive: true });
+  const barH = () => document.documentElement.style.setProperty('--bar-h', $('#bar').offsetHeight + 'px');
+  barH(); addEventListener('resize', barH);
 
   let toastT;
   const toast = (m) => { const t = $('#toast'); t.textContent = m; t.className = 'show'; clearTimeout(toastT); toastT = setTimeout(() => (t.className = ''), 2200); };
@@ -166,7 +168,46 @@
     } catch { body.innerHTML = '<div class="t-status down"><span>Could not reach the API from here</span></div>'; }
   }
 
+  // ---- /spec: a readable view of openapi.json (the raw file stays at /openapi.json for tools) ----
+  async function renderSpec() {
+    document.title = 'openapi.json · Luckwire API';
+    const raw = await (await fetch('/openapi.json')).text();
+    spec = JSON.parse(raw);
+    const ops = Object.values(spec.paths).reduce((n, p) => n + Object.keys(p).length, 0);
+    const kb = (new Blob([raw]).size / 1024).toFixed(1);
+    const blocks = ['info', 'servers', 'tags', 'paths', 'components'].filter((k) => spec[k]);
+    const count = (k) => (k === 'paths' ? ops + ' operations' : k === 'components' ? Object.keys(spec.components.schemas || {}).length + ' schemas' : Array.isArray(spec[k]) ? spec[k].length + ' items' : Object.keys(spec[k]).length + ' fields');
+    main.innerHTML = `
+      <section class="d-hero spec-hero">
+        <div class="d-hero-text">
+          <span class="eyebrow"><span class="pulse"></span>OpenAPI ${esc(spec.openapi)} · ${kb} KB</span>
+          <h1>The spec,<br><span class="sticker">machine-ready.</span></h1>
+          <p class="lede">This is the file tools read: Postman, Insomnia, code generators and AI agents. Import the URL below, or browse it here.</p>
+          <div class="base"><span class="base-label">Spec URL</span><code>${esc(ORIGIN)}/openapi.json</code><button class="icon-btn" data-copy="${esc(ORIGIN)}/openapi.json" aria-label="Copy spec URL">⧉</button></div>
+          <div class="spec-actions">
+            <a class="btn small mint" href="/openapi.json" download="luckwire-openapi.json">Download</a>
+            <button class="btn small sun" type="button" id="copy-spec">Copy JSON</button>
+            <a class="btn small ghost" href="/docs">Back to the docs</a>
+          </div>
+        </div>
+        <div class="spec-stats">
+          <div class="tile"><div class="label">Endpoints</div><div class="big">${ops}</div></div>
+          <div class="tile"><div class="label">Schemas</div><div class="big">${Object.keys(spec.components?.schemas || {}).length}</div></div>
+          <div class="tile"><div class="label">Version</div><div class="big">${esc(spec.info.version)}</div></div>
+          <div class="tile"><div class="label">Auth</div><div class="big">None</div></div>
+        </div>
+      </section>
+      <section class="spec-body">
+        ${blocks.map((k, i) => `<details class="spec-sec reveal" ${i < 2 ? 'open' : ''} style="--d:${i * 50}ms"><summary><code>"${k}"</code><span>${count(k)}</span></summary><pre class="code-sample">${highlight(spec[k])}</pre></details>`).join('')}
+      </section>`;
+    $('#copy-spec').addEventListener('click', () => copy(raw, 'Spec copied'));
+    $$('[data-copy]').forEach((b) => b.addEventListener('click', () => copy(b.dataset.copy, 'URL copied')));
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }));
+    $$('.reveal').forEach((el) => io.observe(el));
+  }
+
   async function start() {
+    if (location.pathname.replace(/\/$/, '') === '/spec') return renderSpec();
     spec = await (await fetch('/openapi.json')).json();
     const eps = endpoints();
     const tags = spec.tags || [];
@@ -199,7 +240,7 @@
 
       <div class="d-layout">
         <aside class="d-nav" aria-label="Endpoints">${nav}
-          <div class="nav-group"><p>Spec</p><a href="/openapi.json" download>openapi.json ↓</a><a href="/#/admin">Ops dashboard</a></div>
+          <div class="nav-group"><p>Spec</p><a href="/spec">openapi.json</a><a href="/#/admin">Ops dashboard</a></div>
         </aside>
         <div class="d-eps">
           ${tags.map((t) => `<section class="tag-sec"><div class="tag-head"><h2>${esc(t.name)}</h2><p>${esc(t.description || '')}</p></div>${eps.filter((e) => e.tag === t.name).map((e) => card(e, eps.indexOf(e))).join('')}</section>`).join('')}
@@ -219,7 +260,14 @@
     // reveal on scroll + nav scrollspy
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
     $$('.reveal').forEach((el) => io.observe(el));
-    const spy = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) $$('.d-nav a[data-id]').forEach((a) => a.classList.toggle('on', a.dataset.id === e.target.id)); }), { rootMargin: '-30% 0px -60% 0px' });
+    const navEl = $('.d-nav');
+    const spy = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      $$('.d-nav a[data-id]').forEach((a) => {
+        const on = a.dataset.id === e.target.id; a.classList.toggle('on', on);
+        if (on && navEl.scrollWidth > navEl.clientWidth) navEl.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' });
+      });
+    }), { rootMargin: '-30% 0px -60% 0px' });
     $$('.ep').forEach((el) => spy.observe(el));
     if (location.hash) $(location.hash)?.scrollIntoView();
     heroLive();

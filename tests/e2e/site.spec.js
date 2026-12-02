@@ -17,6 +17,8 @@ for (const [route, heading] of [['#/', /nobody can rig|Giveaways nobody/i], ['#/
     await expect(page.locator('main h1').first()).toContainText(heading);
     await page.waitForTimeout(1500);
     expect(errs).toEqual([]);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, "no sideways scrolling").toBeLessThanOrEqual(1);
   });
 }
 
@@ -76,6 +78,7 @@ test('PWA: manifest, icons and service worker file are served', async ({ request
   const sw = await request.get('/sw.js');
   expect(sw.status()).toBe(200);
   expect(await sw.text()).toContain("pathname.startsWith('/api/')");
+  expect(await sw.text()).toContain("/lw.min.js?v=");
 });
 
 test('API docs: OpenAPI spec lists every endpoint', async ({ request }) => {
@@ -95,4 +98,46 @@ test('docs page: every endpoint card renders and "Try it" calls the live API', a
   await page.locator('#health button[type=submit]').click();
   await expect(page.locator('#health .out-json')).toContainText('"chainId"', { timeout: 20_000 });
   expect(errs).toEqual([]);
+});
+
+// ---- regressions from phone testing (2026-12-02) ----
+test('notification panel stays fully on screen', async ({ page }) => {
+  await page.goto('/#/');
+  await page.locator('#bell').click();
+  const box = await page.locator('.inbox').boundingBox();
+  const vw = page.viewportSize().width, vh = page.viewportSize().height;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(vw);
+  expect(box.y + box.height).toBeLessThanOrEqual(vh);
+});
+
+test('docs page has no sideways overflow and every card is reachable', async ({ page }) => {
+  await page.goto('/docs');
+  await expect(page.locator('article.ep')).toHaveCount(7);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+  // cards must not overlap each other
+  const boxes = await page.locator('article.ep').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY]; }));
+  for (let i = 1; i < boxes.length; i++) expect(boxes[i][0]).toBeGreaterThanOrEqual(boxes[i - 1][1]);
+  // nav links jump to their card
+  await page.locator('.d-nav a[data-id=health]').click();
+  await expect(page.locator('#health')).toBeInViewport();
+});
+
+test('/spec is a readable page, and the raw /openapi.json still serves JSON', async ({ page, request }) => {
+  await page.goto('/spec');
+  await expect(page.locator('main h1')).toContainText('The spec');
+  await expect(page.locator('.spec-sec')).toHaveCount(5);
+  await expect(page.locator('.spec-sec').first()).toContainText('Luckwire read-only API');
+  const raw = await request.get('/openapi.json');
+  expect(raw.headers()['content-type']).toContain('application/json');
+});
+
+test('buttons respond on the first tap: theme switch works before the app scripts load', async ({ page }) => {
+  await page.route(/lw\.min\.js/, async (route) => { await new Promise((r) => setTimeout(r, 4000)); route.continue(); });
+  await page.goto('/#/', { waitUntil: 'commit' });
+  await page.locator('#theme').waitFor();
+  const before = await page.evaluate(() => document.documentElement.dataset.theme);
+  await page.locator('#theme').click();
+  expect(await page.evaluate(() => document.documentElement.dataset.theme)).not.toBe(before);
 });

@@ -28,7 +28,7 @@
   // ---- theme ----
   const themeBtn = $('#theme');
   const syncTheme = () => { const d = document.documentElement.dataset.theme === 'dark'; themeBtn.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); document.querySelector('meta[name=theme-color]').content = d ? '#130C31' : '#F3EEFF'; };
-  themeBtn.addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; localStorage.setItem('lw-theme', t); syncTheme(); });
+  // the click itself is handled by the inline script in index.html (works before this file loads)
   syncTheme();
   addEventListener('scroll', () => $('#bar').classList.toggle('scrolled', scrollY > 8), { passive: true });
 
@@ -45,12 +45,9 @@
   }
   F.subscribe(() => { applyFlags(); });
   applyFlags();
-  F.load().then(applyFlags);
-  setInterval(() => F.load(), 5 * 60e3);
 
   // ---- notifications + live ----
   N.mount(); N.wire();
-  window.LWLive.start();
 
   // ---- online/offline ----
   const net = () => { document.body.classList.toggle('offline', !navigator.onLine); if (!navigator.onLine) N.toast('You are offline. Saved pages still work; live data resumes when you reconnect.', 'bad'); };
@@ -88,8 +85,21 @@
     const el = $('#foot-status'); el.className = 'status-pill ' + h.status;
     el.innerHTML = `<i></i>${h.status === 'ok' ? 'All systems go' : h.status === 'degraded' ? 'Running degraded' : 'Chain unreachable'} · block ${Number(h.checks.rpc.head || 0).toLocaleString('en')}`;
   }).catch(() => { $('#foot-status').innerHTML = '<i></i>Status page'; });
-  footStatus(); setInterval(footStatus, 60000);
   render();
+
+  // ---- after first paint: everything the first screen doesn't need ----
+  const later = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  later(() => {
+    window.LWLive.start();
+    F.load().then(applyFlags); setInterval(() => F.load(), 5 * 60e3);
+    // footer status only when the footer is actually near the screen
+    const foot = document.querySelector('.foot');
+    let footT = 0;
+    new IntersectionObserver((es) => {
+      if (es[0].isIntersecting && !footT) { footStatus(); footT = setInterval(footStatus, 60000); }
+      else if (!es[0].isIntersecting && footT) { clearInterval(footT); footT = 0; }
+    }, { rootMargin: '300px' }).observe(foot);
+  }, { timeout: 1500 });
 
   // ---- PWA ----
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch((e) => window.LWMetrics.error('sw', e.message));

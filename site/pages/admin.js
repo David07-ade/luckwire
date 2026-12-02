@@ -55,21 +55,21 @@
         </div>
       </div>`;
 
-      // who
-      const owner = await lwRead?.owner().catch(() => null);
+      // buttons first: they work the moment the page appears, chain reads fill in after
+      $('#u-clear').addEventListener('click', () => { S.clear(); paintUsage(true); N.toast('Cache cleared. Re-syncing from X Layer.'); });
+      $('#e-clear').addEventListener('click', () => { M.clear(); paintClient(); paintErrors(); });
+      $('#n-test').addEventListener('click', () => N.push({ title: 'Test notification', body: 'The notification pipeline works.', href: '#/admin', key: 'test:' + Date.now() }));
+
+      let owner = null;
       const paintWho = () => { const a = W.account(); const isOwner = a && owner && a.toLowerCase() === owner.toLowerCase(); $('#o-who') && ($('#o-who').innerHTML = isOwner ? badge('good', 'Owner wallet') : badge('idle', a ? 'Public view (not the owner wallet)' : 'Public view')); };
       paintWho(); offs.push(W.onChange(paintWho));
-
-      paintClient(); paintLive(); paintUsage(); paintAudit(owner); paintFlags(); health();
+      paintClient(); paintLive(); paintFlags(); paintErrors(); health(); paintUsage();
       let raf = 0;
       offs.push(M.subscribe(() => { if (!raf) raf = setTimeout(() => { raf = 0; if ($('#o-p50')) { paintClient(); paintErrors(); } }, 800); }));
       offs.push(Live.on('status', paintLive));
       offs.push(Live.on('event', () => { paintAudit(owner); paintUsage(); }));
       timers.push(setInterval(health, 30000), setInterval(paintLive, 1000));
-      $('#u-clear').addEventListener('click', () => { S.clear(); paintUsage(true); N.toast('Cache cleared. Re-syncing from X Layer.'); });
-      $('#e-clear').addEventListener('click', () => { M.clear(); paintClient(); paintErrors(); });
-      $('#n-test').addEventListener('click', () => N.push({ title: 'Test notification', body: 'The notification pipeline works.', href: '#/admin', key: 'test:' + Date.now() }));
-      paintErrors();
+      lwRead?.owner().then((o) => { owner = o; paintWho(); }).catch(() => {}).finally(() => paintAudit(owner));
     }
 
     async function health() {

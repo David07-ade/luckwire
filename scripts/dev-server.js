@@ -40,7 +40,7 @@ const server = http.createServer(async (req, res) => {
     req.body = body;
     try { return await require(hit.file)(req, res); } catch (e) { res.statusCode = 500; return res.end(JSON.stringify({ error: e.message })); }
   }
-  let p = url.pathname === '/docs' ? '/docs.html' : url.pathname;
+  let p = url.pathname === '/docs' || url.pathname === '/spec' ? '/docs.html' : url.pathname;
   if (p.endsWith('/')) p += 'index.html';
   const file = path.join(SITE, path.normalize(p));
   if (!file.startsWith(SITE) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.statusCode = 404; return res.end('not found'); }

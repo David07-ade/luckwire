@@ -11,7 +11,9 @@
     "test:contracts": "hardhat test",
     "test:e2e": "playwright test",
     "test:all": "npm test && npm run test:e2e",
-    "check": "node scripts/check-syntax.js"
+    "check": "node scripts/check-syntax.js && node scripts/build.js --check",
+    "build": "node scripts/build.js",
+    "pretest:e2e": "node scripts/build.js"
   },
   "keywords": [],
   "author": "",
@@ -21,6 +23,7 @@
     "@nomicfoundation/hardhat-ethers": "^3.1.4",
     "@playwright/test": "^1.65.2",
     "chai": "^4.5.0",
+    "esbuild": "^0.28.2",
     "ethers": "^6.17.0",
     "hardhat": "^2.30.0"
   }
