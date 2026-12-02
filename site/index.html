@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Luckwire: giveaways nobody can rig</title>
+  <meta name="description" content="Lock the prize, collect entries, and let a TapeOut circuit on X Layer pick the winner. Anyone can re-run the draw.">
+  <meta property="og:title" content="Luckwire: giveaways nobody can rig">
+  <meta property="og:description" content="The prize is locked onchain and a TapeOut circuit picks the winner. Anyone can re-run the draw.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231B1A33'/><path d='M5 20h7l3-9 3 12 3-6h6' fill='none' stroke='%23F2C230' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar">
+    <a class="brand" href="#/" aria-label="Luckwire home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 20h8l3-9 3 12 3-6h9" /></svg>
+      Luckwire
+    </a>
+    <nav>
+      <a href="#/new" class="nav-new">Start a giveaway</a>
+      <button id="connect" class="btn ghost" type="button">Connect wallet</button>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <footer class="foot">
+    <p>Runs on <a href="https://www.okx.com/xlayer" rel="noopener">X Layer</a>. Winners are picked by a TapeOut circuit built from NAND gates. <span id="foot-addrs"></span></p>
+  </footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="vendor/ethers.umd.min.js"></script>
+  <script src="config.js"></script>
+  <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.write('<script src="config.local.js"><\/script>')</script>
+  <script src="app.js"></script>
+</body>
+</html>

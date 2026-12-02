@@ -100,7 +100,9 @@ describeFork('Luckwire on a fork of X Layer + TapeOut', function () {
     const t0 = await ethers.provider.getBalance(treasury.address);
     const winners = new Set();
     for (let k = 0; k < 3; k++) {
-      const tx = await lw.draw(0, { gasLimit: 15_900_000 });
+      const est = await lw.draw.estimateGas(0);
+      console.log(`      wallet-style estimate=${est}`);
+      const tx = await lw.draw(0, { gasLimit: est });
       const rc = await tx.wait();
       console.log(`      draw #${k} gas=${rc.gasUsed}`);
     }

@@ -24,6 +24,9 @@ contract Luckwire {
     uint256 public constant MAX_WINNERS = 20;
     uint256 public constant MAX_FEE_BPS = 500; // 5%
     uint256 public constant DRAW_DELAY = 2; // blocks between close and the seed block
+    /// The DRAW circuit evaluates ~5,160 NAND gates (~13.9M gas). Requiring this
+    /// much gas stops anyone from starving the circuit call to force the fallback.
+    uint256 public constant MIN_DRAW_GAS = 14_200_000;
 
     address public owner;
     address public feeRecipient;
@@ -86,6 +89,7 @@ contract Luckwire {
     error AlreadyEntered();
     error TransferFailed();
     error Reentrancy();
+    error LowGas();
 
     modifier nonReentrant() {
         if (_lock != 1) revert Reentrancy();
@@ -199,6 +203,7 @@ contract Luckwire {
 
         // The TapeOut circuit is the rule. Solidity re-derives it as a guard so a
         // broken or upgraded circuit can never strand a prize.
+        if (gasleft() < MIN_DRAW_GAS) revert LowGas();
         uint256 out = seed % pool;
         bool verified = _runCircuit(seed, pool) == out;
         if (!verified) emit CircuitFallback(id, k);
