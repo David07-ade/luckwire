@@ -488,6 +488,9 @@
 
   async function doTx(label, fn) { const s = await signer(); const lw = new ethers.Contract(C.luckwire, LW_ABI, s); await send(label, () => fn(lw)); toast(`${label}: done.`); cache = null; }
   async function run(fn, id, drew = false) {
+    const clicked = document.activeElement;
+    if (clicked && clicked.tagName === 'BUTTON') clicked.textContent = drew ? 'Running the circuit…' : 'Working…';
+    if (drew) { $('#board')?.classList.add('busy'); const n = $('#board-note'); if (n) n.textContent = 'Running 5,160 NAND gates on X Layer. Confirm in your wallet, then the marble drops.'; }
     document.querySelectorAll('#act button, #host button').forEach((b) => (b.disabled = true));
     let ok = true;
     try { await fn(); } catch (e) { ok = false; if (e.message !== 'no wallet') toast(errText(e), true); }
@@ -576,7 +579,10 @@
         btn.textContent = 'Waiting for the seed block…';
         const start = await read.getBlockNumber(); const target = start + 2;
         let block = null;
-        for (let i = 0; i < 40 && !block; i++) { block = await read.getBlock(target).catch(() => null); if (!block) await new Promise((r) => setTimeout(r, 900)); }
+        for (let i = 0; i < 40 && !block; i++) {
+          if ((await read.getBlockNumber()) >= target) block = await read.getBlock(target).catch(() => null);
+          if (!block) await new Promise((r) => setTimeout(r, 900));
+        }
         if (!block) throw new Error('X Layer did not produce the seed block in time. Try again.');
         const data = await pack({ v: 1, e: entries, w: winners });
         location.hash = `#/pick/${target}/${data}`;

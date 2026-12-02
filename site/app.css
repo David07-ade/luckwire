@@ -81,6 +81,8 @@ h3 { font-size: 1.25rem; letter-spacing: -.02em; margin: 0 0 .3rem; }
 .th-read { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font: 500 .8rem var(--mono); color: var(--muted); margin-top: .9rem; }
 .th-read b { color: var(--ink); font-weight: 500; }
 .th-marble { transition: none; }
+.busy .th-marble { animation: jiggle .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes jiggle { from { translate: -8px 0; } to { translate: 8px 0; } }
 
 /* ---- live wall ---- */
 .wall { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 3rem; }
