@@ -1,0 +1,157 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Luckwire read-only API",
+    "version": "1.0.0",
+    "summary": "Read and verify provably fair giveaways on X Layer.",
+    "description": "Every response is re-derived from X Layer (chain 196) on request: the API holds no database and cannot change a draw. Use it to show giveaways in a bot or app, or to independently verify that a winner was picked by the rule. All endpoints are GET except /api/log, are CORS-open, and are cached at the edge for a few seconds.\n\n**The rule.** For giveaway `id` and draw `k`: `seed_k = uint24(keccak256(abi.encode(blockhash(seedBlock), id, k, entriesHash)))`, then the TapeOut DRAW circuit #2 (5,160 NAND gates) returns `seed_k mod (entries - k)`, and the winner is picked by sparse Fisher-Yates without replacement.",
+    "contact": { "name": "Luckwire", "url": "https://x.com/luck_wire" },
+    "license": { "name": "MIT", "identifier": "MIT" }
+  },
+  "servers": [{ "url": "https://luckwire.vercel.app", "description": "Production" }],
+  "externalDocs": { "description": "How the draw works", "url": "https://luckwire.vercel.app/#/how" },
+  "tags": [
+    { "name": "Giveaways", "description": "Read giveaways from the Luckwire contract" },
+    { "name": "Verify", "description": "Re-run draws and check them against the rule" },
+    { "name": "System", "description": "Health, feature flags and telemetry" }
+  ],
+  "paths": {
+    "/api/giveaways": {
+      "get": {
+        "tags": ["Giveaways"], "operationId": "listGiveaways", "summary": "List giveaways, newest first",
+        "parameters": [
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 20 } },
+          { "name": "offset", "in": "query", "description": "How many of the newest giveaways to skip", "schema": { "type": "integer", "minimum": 0, "default": 0 } }
+        ],
+        "responses": {
+          "200": { "description": "A page of giveaways", "content": { "application/json": { "schema": { "type": "object", "required": ["count", "offset", "limit", "items"], "properties": { "count": { "type": "integer", "description": "Total giveaways ever created" }, "offset": { "type": "integer" }, "limit": { "type": "integer" }, "items": { "type": "array", "items": { "$ref": "#/components/schemas/Giveaway" } } } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "502": { "$ref": "#/components/responses/Upstream" }
+        }
+      }
+    },
+    "/api/giveaways/{id}": {
+      "get": {
+        "tags": ["Giveaways"], "operationId": "getGiveaway", "summary": "One giveaway with its winners",
+        "parameters": [{ "$ref": "#/components/parameters/Id" }],
+        "responses": {
+          "200": { "description": "The giveaway", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Giveaway" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "502": { "$ref": "#/components/responses/Upstream" }
+        }
+      }
+    },
+    "/api/verify/{id}": {
+      "get": {
+        "tags": ["Verify"], "operationId": "verifyGiveaway", "summary": "Re-derive every draw of a giveaway",
+        "description": "Recomputes each seed from the seed block hash, re-runs the TapeOut circuit now, replays Fisher-Yates and checks the winner address against the entry list. `verified` is true only if every check on every draw passes; null if nothing has been drawn yet.",
+        "parameters": [{ "$ref": "#/components/parameters/Id" }],
+        "responses": {
+          "200": { "description": "The verification report", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Verification" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "502": { "$ref": "#/components/responses/Upstream" }
+        }
+      }
+    },
+    "/api/pick/verify": {
+      "get": {
+        "tags": ["Verify"], "operationId": "verifyFreePick", "summary": "Re-run a free-picker proof link",
+        "description": "A free-picker proof link looks like `https://luckwire.vercel.app/#/pick/<block>/<data>`. Pass both parts to get the winners re-derived server-side.",
+        "parameters": [
+          { "name": "block", "in": "query", "required": true, "description": "The seed block number from the link", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "data", "in": "query", "required": true, "description": "The proof payload from the link (base64url, deflate-raw JSON `{v,e,w}`)", "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" } }
+        ],
+        "responses": {
+          "200": { "description": "The winners", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FreePick" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "413": { "description": "More than 5,000 entries", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "502": { "$ref": "#/components/responses/Upstream" }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "tags": ["System"], "operationId": "health", "summary": "Chain, contract and circuit health",
+        "description": "Checks that the RPC answers and is not stuck, that the contract responds, and that circuit #2 returns the known answer 16,777,215 mod 65,535 = 255. Returns 503 when not ok, for uptime monitors.",
+        "responses": {
+          "200": { "description": "Healthy", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Health" } } } },
+          "503": { "description": "Degraded or down", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Health" } } } }
+        }
+      }
+    },
+    "/api/flags": {
+      "get": {
+        "tags": ["System"], "operationId": "flags", "summary": "Live feature flags",
+        "responses": { "200": { "description": "Flags and where they came from", "content": { "application/json": { "schema": { "type": "object", "properties": { "source": { "type": "string", "enum": ["edge-config", "flags.json"] }, "flags": { "type": "object", "properties": { "create": { "type": "boolean" }, "picker": { "type": "boolean" }, "notifications": { "type": "boolean" }, "telemetry": { "type": "boolean" }, "banner": { "type": "string" } } } } } } } } }
+      }
+    },
+    "/api/log": {
+      "post": {
+        "tags": ["System"], "operationId": "log", "summary": "Client error beacon",
+        "description": "Used by the site to report its own errors. Writes one masked line to the function log. Nothing is stored.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "properties": { "kind": { "type": "string" }, "message": { "type": "string" }, "route": { "type": "string" }, "src": { "type": "string" }, "line": { "type": "integer" }, "v": { "type": "string" }, "ua": { "type": "string" } } } } } },
+        "responses": { "202": { "description": "Accepted" }, "400": { "$ref": "#/components/responses/BadRequest" } }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "Id": { "name": "id", "in": "path", "required": true, "description": "Giveaway id (0-based)", "schema": { "type": "integer", "minimum": 0 } }
+    },
+    "responses": {
+      "BadRequest": { "description": "Invalid input", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "NotFound": { "description": "No such giveaway or block", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Upstream": { "description": "X Layer did not answer", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+    },
+    "schemas": {
+      "Error": { "type": "object", "required": ["error", "status"], "properties": { "error": { "type": "string" }, "status": { "type": "integer" } } },
+      "Amount": { "type": "object", "properties": { "token": { "type": "string", "description": "Token address; 0x000… is native OKB" }, "symbol": { "type": ["string", "null"] }, "decimals": { "type": "integer" }, "amount": { "type": "string", "description": "Base units" }, "formatted": { "type": "string" } } },
+      "Pick": { "type": "object", "properties": { "k": { "type": "integer" }, "winner": { "type": "string" }, "position": { "type": "integer", "description": "0-based index in the entry list" }, "seed": { "type": "integer" }, "pool": { "type": "integer", "description": "Entries still in the draw" }, "output": { "type": "integer" }, "circuitVerified": { "type": "boolean", "description": "The circuit agreed at draw time" }, "amount": { "type": "string" }, "formatted": { "type": "string" } } },
+      "Giveaway": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" }, "title": { "type": "string" }, "link": { "type": ["string", "null"] }, "host": { "type": "string" },
+          "status": { "type": "string", "enum": ["open", "closing", "drawing", "done", "cancelled"], "description": "`closing` = past its end time, waiting for someone to lock entries" },
+          "prize": { "$ref": "#/components/schemas/Amount" },
+          "winnersWanted": { "type": "integer" }, "entries": { "type": "integer" }, "drawn": { "type": "integer" },
+          "closesAt": { "type": "string", "format": "date-time" }, "seedBlock": { "type": ["integer", "null"] },
+          "feeBps": { "type": "integer" }, "entriesHash": { "type": "string" },
+          "picks": { "type": "array", "items": { "$ref": "#/components/schemas/Pick" } },
+          "url": { "type": "string", "format": "uri" }
+        }
+      },
+      "Verification": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" }, "verified": { "type": ["boolean", "null"] }, "reason": { "type": "string" },
+          "seedBlock": { "type": "integer" }, "seedBlockHash": { "type": "string" }, "entriesHash": { "type": "string" }, "entries": { "type": "integer" }, "rule": { "type": "string" },
+          "picks": { "type": "array", "items": { "type": "object", "properties": {
+            "k": { "type": "integer" }, "winner": { "type": "string" }, "seed": { "type": "integer" }, "pool": { "type": "integer" }, "output": { "type": "integer" }, "position": { "type": "integer" },
+            "circuitRanNow": { "type": "boolean" }, "circuitVerifiedAtDraw": { "type": "boolean" },
+            "checks": { "type": "object", "properties": { "seed": { "type": "boolean" }, "pool": { "type": "boolean" }, "circuit": { "type": "boolean" }, "math": { "type": "boolean" }, "position": { "type": "boolean" }, "winner": { "type": "boolean" } } },
+            "ok": { "type": "boolean" } } } }
+        }
+      },
+      "FreePick": {
+        "type": "object",
+        "properties": {
+          "block": { "type": "integer" }, "blockHash": { "type": "string" }, "blockTime": { "type": "string", "format": "date-time" },
+          "entries": { "type": "integer" }, "winnersWanted": { "type": "integer" }, "listHash": { "type": "string" },
+          "circuitRanOnchain": { "type": "boolean" }, "agreesWithRule": { "type": "boolean" },
+          "winners": { "type": "array", "items": { "type": "object", "properties": { "name": { "type": "string" }, "position": { "type": "integer" }, "seed": { "type": "integer" }, "pool": { "type": "integer" }, "out": { "type": "integer" } } } }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "enum": ["ok", "degraded", "down"] }, "chainId": { "type": "integer" }, "contract": { "type": "string" }, "circuits": { "type": "string" },
+          "checks": { "type": "object", "additionalProperties": { "type": "object", "properties": { "ok": { "type": "boolean" }, "ms": { "type": "integer" }, "error": { "type": "string" } } } },
+          "ms": { "type": "integer" }, "time": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}

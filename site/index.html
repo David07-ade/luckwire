@@ -12,6 +12,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="stylesheet" href="app.css">
   <script>document.documentElement.dataset.theme = localStorage.getItem('lw-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
 </head>
@@ -37,6 +40,7 @@
       </div>
     </div>
   </header>
+  <div id="flag-banner" class="flag-banner" role="status" hidden></div>
   <main id="main" tabindex="-1"></main>
   <footer class="foot">
     <p>Winners are picked by a TapeOut circuit of 5,160 NAND gates on X Layer. <span id="foot-addrs"></span></p>
@@ -53,9 +57,21 @@
   <script src="vendor/ethers.umd.min.js"></script>
   <script src="config.js"></script>
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.write('<script src="config.local.js"><\/script>')</script>
+  <script src="core/metrics.js"></script>
+  <script src="core/rpc.js"></script>
+  <script src="core/flags.js"></script>
+  <script src="core/fair.js"></script>
+  <script src="core/chain.js"></script>
+  <script src="core/util.js"></script>
+  <script src="core/store.js"></script>
+  <script src="core/live.js"></script>
+  <script src="core/notify.js"></script>
+  <script src="core/wallet.js"></script>
   <script src="theatre.js"></script>
   <script src="gates.js"></script>
-  <script src="pages.js"></script>
+  <script src="pages/home.js"></script>
+  <script src="pages/giveaway.js"></script>
+  <script src="pages/admin.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

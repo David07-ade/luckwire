@@ -1,0 +1,10 @@
+{
+  "name": "luckwire-site",
+  "private": true,
+  "description": "Luckwire static site + read-only API (Vercel functions in /api)",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@vercel/edge-config": "^1.4.0",
+    "ethers": "^6.17.0"
+  }
+}

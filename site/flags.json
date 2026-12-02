@@ -1,0 +1,7 @@
+{
+  "create": true,
+  "picker": true,
+  "notifications": true,
+  "telemetry": true,
+  "banner": ""
+}

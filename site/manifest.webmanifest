@@ -1,0 +1,22 @@
+{
+  "name": "Luckwire: giveaways nobody can rig",
+  "short_name": "Luckwire",
+  "description": "Provably fair giveaways. The prize is locked onchain and a TapeOut circuit on X Layer picks the winner.",
+  "id": "/",
+  "start_url": "/#/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F3EEFF",
+  "theme_color": "#F3EEFF",
+  "categories": ["entertainment", "finance", "social"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Free picker", "url": "/#/pick" },
+    { "name": "Start a giveaway", "url": "/#/new" },
+    { "name": "Dashboard", "url": "/#/dashboard" }
+  ]
+}

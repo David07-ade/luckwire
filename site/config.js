@@ -3,6 +3,7 @@ window.LUCKWIRE = {
   chainId: 196,
   chainName: 'X Layer',
   rpc: 'https://rpc.xlayer.tech',
+  rpcFallbacks: ['https://xlayerrpc.okx.com'], // used only after the primary fails
   explorer: 'https://www.oklink.com/xlayer',
   luckwire: '0xa26AfF69c0f1b978A8aa00F40c57AfE5ca5CbF83', // Luckwire contract
   circuits: '0x4Cf4eDeA8d17635dE3289AfE6D32E884Cea93937', // TapeOut circuits contract of the Luckwire CPU

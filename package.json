@@ -1,10 +1,17 @@
 {
   "name": "luckwire",
   "version": "1.0.0",
-  "description": "",
+  "description": "Luckwire: provably fair giveaways on X Layer, picked by a TapeOut circuit",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "node scripts/dev-server.js",
+    "test": "npm run test:unit && npm run test:api && npm run test:contracts",
+    "test:unit": "node --test tests/unit/",
+    "test:api": "node --test tests/api/",
+    "test:contracts": "hardhat test",
+    "test:e2e": "playwright test",
+    "test:all": "npm test && npm run test:e2e",
+    "check": "node scripts/check-syntax.js"
   },
   "keywords": [],
   "author": "",
@@ -12,6 +19,7 @@
   "type": "commonjs",
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "^3.1.4",
+    "@playwright/test": "^1.65.2",
     "chai": "^4.5.0",
     "ethers": "^6.17.0",
     "hardhat": "^2.30.0"

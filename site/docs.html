@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Luckwire API docs</title>
+  <meta name="description" content="OpenAPI docs for the Luckwire read-only API: read and verify provably fair giveaways on X Layer.">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui.css">
+  <style>
+    body { margin: 0; background: #F3EEFF; font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.5rem; border-bottom: 3px solid #1A1038; background: #fff; }
+    .top a { color: #1A1038; font-weight: 800; text-decoration: none; font-size: 1.25rem; }
+    .top span a { font-size: .95rem; font-weight: 650; margin-left: 1rem; color: #2F5BFF; }
+    .swagger-ui .topbar { display: none; }
+    .swagger-ui .info .title { color: #1A1038; }
+    #ui { max-width: 72rem; margin: 0 auto; background: #fff; }
+  </style>
+</head>
+<body>
+  <div class="top"><a href="/">🍀 Luckwire</a><span><a href="/openapi.json">openapi.json</a><a href="/#/how">How the draw works</a></span></div>
+  <div id="ui"><p style="padding:2rem">Loading the API reference… If it doesn't appear, the raw spec is at <a href="/openapi.json">/openapi.json</a>.</p></div>
+  <script src="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui-bundle.js" crossorigin></script>
+  <script>
+    window.addEventListener('load', () => {
+      if (!window.SwaggerUIBundle) return;
+      window.SwaggerUIBundle({ url: '/openapi.json', dom_id: '#ui', deepLinking: true, tryItOutEnabled: true, defaultModelsExpandDepth: 0, docExpansion: 'list' });
+    });
+  </script>
+</body>
+</html>

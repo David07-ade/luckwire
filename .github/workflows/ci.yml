@@ -1,0 +1,34 @@
+name: CI
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '*/30 * * * *' # uptime: hits the live health endpoint every 30 min
+jobs:
+  test:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run check
+      - run: npm run test:unit
+      - run: npm run test:api
+      - run: npm run test:contracts
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env: { CI: '1' }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-traces, path: test-results }
+  uptime:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Health check
+        run: |
+          code=$(curl -s -o health.json -w '%{http_code}' https://luckwire.vercel.app/api/health)
+          cat health.json
+          test "$code" = "200"

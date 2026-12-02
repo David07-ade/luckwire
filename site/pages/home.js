@@ -1,5 +1,6 @@
-/* New page views: home carousel, giveaways, how it works, dashboard and the
-   staged free picker. Installed into app.js through window.LW (shared helpers). */
+/* Page views: home carousel, giveaways, how it works, dashboard and the
+   staged free picker. Installed by app.js. Data comes from LWStore (cached),
+   live block/events from LWLive, fairness maths from LWFair. */
 (() => {
   'use strict';
   const PAL = ['#2F5BFF', '#FF7A1A', '#22D3A0', '#FFD23F', '#FF4F9A'];
@@ -11,7 +12,8 @@
     const { $, main, esc, short, fmt, fmtN, tokenOf, addrUrl, read, lwRead, C, ethers, coder, Theatre, GateGrid, toast, errText, confetti, runCircuit, loadAll, stateOf, totals, renderHosts, packInput } = L;
     const timers = new Set();
     const every = (fn, ms) => { const t = setInterval(fn, ms); timers.add(t); return t; };
-    const clearTimers = () => { timers.forEach(clearInterval); timers.clear(); };
+    const offs = new Set(); // live-bus unsubscribers, cleared on navigation
+    const clearTimers = () => { timers.forEach(clearInterval); timers.clear(); offs.forEach((f) => f()); offs.clear(); };
 
     // ---------------- home: carousel + live strip ----------------
     async function home() {
@@ -90,6 +92,10 @@
 
       // live strip
       liveBlock($('#w-b'));
+      fillStrip();
+      offs.add(window.LWLive.on('event', () => location.hash.length <= 2 && fillStrip()));
+    }
+    async function fillStrip() {
       try {
         const { count, list } = await loadAll();
         const t = totals(list);
@@ -119,12 +125,9 @@
       requestAnimationFrame(f);
     }
     function liveBlock(el) {
-      let last = 0;
-      const upd = async () => {
-        if (!document.body.contains(el)) return;
-        try { const n = await read.getBlockNumber(); if (n !== last) { last = n; el.innerHTML = `<span class="flip">${n.toLocaleString('en')}</span>`; } } catch { /* keep last */ }
-      };
-      upd(); every(upd, 2000);
+      const paint = (n) => { if (n) el.innerHTML = `<span class="flip">${n.toLocaleString('en')}</span>`; };
+      paint(window.LWLive.head());
+      offs.add(window.LWLive.on('block', (b) => document.body.contains(el) && paint(b.number)));
     }
 
     // a live, read-only run of the real DRAW circuit with a fresh random seed
@@ -200,13 +203,15 @@ No wallet, no gas: it's a read.</pre>
         </div></div>`;
       const grid = GateGrid.mount($('#d-grid'), { cols: 86 }); grid.shimmer(11);
       // live block + time since
-      let last = 0, lastAt = Date.now();
-      const tick = async () => {
+      const paintBlock = () => {
         if (!$('#d-block')) return;
-        try { const b = await read.getBlock('latest'); if (b && b.number !== last) { last = b.number; lastAt = Date.now(); $('#d-block').innerHTML = `<span class="flip">${b.number.toLocaleString('en')}</span>`; } } catch { /* keep */ }
-        $('#d-bt').textContent = `${Math.round((Date.now() - lastAt) / 1000)}s ago`;
+        const n = window.LWLive.head(), at = window.LWLive.headAt();
+        if (n && $('#d-block').dataset.n !== String(n)) { $('#d-block').dataset.n = n; $('#d-block').innerHTML = `<span class="flip">${n.toLocaleString('en')}</span>`; }
+        $('#d-bt').textContent = at ? `${Math.round((Date.now() - at) / 1000)}s ago` : 'connecting…';
       };
-      tick(); every(tick, 1500);
+      paintBlock(); every(paintBlock, 1000); offs.add(window.LWLive.on('block', paintBlock));
+      // live: new chain events land in the feed and refresh the numbers
+      offs.add(window.LWLive.on('event', () => { clearTimeout(dashT); dashT = setTimeout(() => location.hash === '#/dashboard' && fillDash(), 600); }));
       $('#d-run').addEventListener('click', async () => {
         const btn = $('#d-run'); btn.disabled = true;
         const seed = crypto.getRandomValues(new Uint32Array(1))[0] & 0xffffff, pool = 2 + (crypto.getRandomValues(new Uint32Array(1))[0] % 4999);
@@ -216,6 +221,10 @@ No wallet, no gas: it's a read.</pre>
         $('#d-rec').textContent = JSON.stringify({ circuit: Number(C.drawCircuitId), processor: C.circuits ? short(C.circuits) : null, seed, entries: pool, input: packInput(seed, pool), output: r.out, check: `${seed} mod ${pool} = ${seed % pool}`, agrees: r.out === seed % pool, source: r.onchain ? 'X Layer mainnet, read live' : 'local fallback', ms: Math.round(performance.now() - t0) }, null, 2);
         btn.disabled = false;
       });
+      fillDash();
+    }
+    let dashT;
+    async function fillDash() {
       try {
         const { count, list } = await loadAll();
         const t = totals(list);
@@ -235,39 +244,25 @@ No wallet, no gas: it's a read.</pre>
           x.picks.forEach((p, i) => ev.push({ k: x.id * 100 + i + 1, c: 'var(--sun)', t: `${short(p.winner)} won ${fmt(p.amount, x.g.token)}`, h: `#/g/${x.id}` }));
         });
         ev.sort((a, b) => b.k - a.k);
+        const liveText = (e) => ({ Entered: `${short(e.args.entrant)} entered giveaway #${e.args.id}`, Closed: `Entries locked on #${e.args.id} (${e.args.entries})`, Drawn: `${short(e.args.winner)} was drawn on #${e.args.id}`, Created: `New giveaway #${e.args.id}: “${esc(e.args.title)}”`, Cancelled: `Giveaway #${e.args.id} cancelled`, Rearmed: `Draw re-armed on #${e.args.id}`, CircuitFallback: `Circuit fallback on #${e.args.id}`, Owed: 'A payout is held for withdrawal' }[e.name] || e.name);
+        const live = window.LWLive.feed().filter((e) => e.name !== 'Drawn' && e.name !== 'Created').slice(0, 8).map((e) => ({ c: 'var(--mint)', t: '<b>live</b> ' + liveText(e), h: e.args.id !== undefined ? `#/g/${e.args.id}` : '#/dashboard' }));
+        ev.unshift(...live);
         $('#d-feed').innerHTML = ev.length ? ev.slice(0, 30).map((e, i) => `<li style="animation-delay:${i * 60}ms"><i style="background:${e.c}"></i><a href="${e.h}" style="color:inherit;text-decoration:none">${e.t}</a></li>`).join('')
           : `<li><i style="background:var(--mint)"></i>No giveaways yet. The circuit is live and waiting.</li>`;
       } catch (e) { $('#d-feed').innerHTML = `<li>${esc(errText(e))}</li>`; }
     }
 
     // ---------------- staged free picker ----------------
-    const b64u = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-    async function pack(obj) { const s = new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('deflate-raw')); return b64u(new Uint8Array(await new Response(s).arrayBuffer())); }
-    async function unpack(str) { const s = new Blob([unb64u(str)]).stream().pipeThrough(new DecompressionStream('deflate-raw')); return JSON.parse(await new Response(s).text()); }
-    function parseEntries(text) {
-      const seen = new Set(), out = [];
-      for (let line of text.split(/\r?\n/)) { line = line.trim(); if (!line) continue; const k = line.toLowerCase(); if (seen.has(k)) continue; seen.add(k); out.push(line.slice(0, 80)); }
-      return out;
-    }
-    async function pickWinners(entries, winners, blockHash) {
-      const listHash = ethers.keccak256(ethers.toUtf8Bytes(entries.join('\n')));
-      const swap = new Map(); const at = (i) => (swap.has(i) ? swap.get(i) : i);
-      const picks = []; let allOnchain = true;
-      for (let k = 0; k < Math.min(winners, entries.length); k++) {
-        const pool = entries.length - k;
-        const seed = Number(BigInt(ethers.keccak256(coder.encode(['bytes32', 'bytes32', 'uint256'], [blockHash, listHash, k]))) & 0xffffffn);
-        const r = await runCircuit(seed, pool); allOnchain = allOnchain && r.onchain;
-        const pos = at(r.out); swap.set(r.out, at(pool - 1));
-        picks.push({ name: entries[pos], position: pos, seed, pool, out: r.out });
-      }
-      return { listHash, picks, allOnchain };
-    }
+    const pack = (obj) => L.fair.encodeProof(obj.e, obj.w);
+    const unpack = (str) => L.fair.decodeProof(str);
+    const parseEntries = L.fair.parseEntries;
+    const pickWinners = (entries, winners, blockHash) => L.fair.pickWinners(entries, winners, blockHash, runCircuit);
     const stepper = (n) => `<ol class="stepper">${['Drop entries', 'Seal the list', 'Catch a block', 'Circuit picks'].map((t, i) => `<li class="${i < n ? 'done' : i === n ? 'on' : ''}">${t}</li>`).join('')}</ol>`;
     const setStep = (n) => document.querySelectorAll('.stepper li').forEach((li, i) => { li.className = i < n ? 'done' : i === n ? 'on' : ''; });
     const chipHTML = (name, i) => `<span class="chip" style="animation-delay:${Math.min(i, 40) * 25}ms"><i style="background:${PAL[i % 5]}"></i>${esc(name)}</span>`;
 
     function pickForm() {
+      if (!window.LWFlags.on('picker')) { main.innerHTML = '<div class="page"><h1>The free picker is taking a break</h1><p class="lede">Back shortly. Proof links you already have still work.</p></div>'; return; }
       main.innerHTML = `<div class="page">
         <h1>Pick a winner, <span class="sticker" style="background:var(--mint)">provably.</span></h1>
         <p class="lede">Free, no wallet. Drop in your replies and watch the TapeOut circuit pick from a block nobody saw coming.</p>
