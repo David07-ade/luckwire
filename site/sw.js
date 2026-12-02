@@ -3,12 +3,13 @@
    - Navigation: network first, cached shell when offline (hash routing means
      every page is index.html, so How it works, the picker form and saved
      proof links render offline; live data waits for the network).
-   - Same-origin static: stale-while-revalidate.
+   - Same-origin static: network first (a deploy shows at once), cache when
+     offline. Google Fonts: cache first.
    - /api/*, JSON-RPC and any POST: never cached (always live chain data). */
-const VERSION = 'lw-2026.12.02-1';
+const VERSION = 'lw-2026.12.02-2';
 const SHELL = [
   '/', '/index.html', '/app.css', '/app.js', '/config.js', '/flags.json', '/manifest.webmanifest',
-  '/vendor/ethers.umd.min.js', '/theatre.js', '/gates.js',
+  '/vendor/ethers.umd.min.js', '/docs.html', '/docs.css', '/docs.js', '/openapi.json', '/theatre.js', '/gates.js',
   '/core/metrics.js', '/core/rpc.js', '/core/flags.js', '/core/fair.js', '/core/chain.js', '/core/util.js',
   '/core/store.js', '/core/live.js', '/core/notify.js', '/core/wallet.js',
   '/pages/home.js', '/pages/giveaway.js', '/pages/admin.js',
@@ -32,7 +33,7 @@ self.addEventListener('fetch', (e) => {
 
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(VERSION).then((c) => c.put('/index.html', copy)); return res; })
-      .catch(() => caches.match('/index.html')));
+      .catch(async () => (url.pathname === '/docs' ? caches.match('/docs.html') : null) || caches.match('/index.html')));
     return;
   }
   e.respondWith(caches.open(VERSION).then(async (c) => {

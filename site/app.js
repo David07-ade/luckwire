@@ -81,7 +81,14 @@
     }
   }
   window.addEventListener('hashchange', () => { render(); main.focus({ preventScroll: true }); window.scrollTo(0, 0); });
-  if (LW.C.luckwire) $('#foot-addrs').innerHTML = `Contract <a class="mono" href="${U.addrUrl(LW.C.luckwire)}" rel="noopener">${U.short(LW.C.luckwire)}</a>. <a href="/docs">API docs</a> · <a href="#/admin">Ops</a>`;
+  // footer: onchain chips + live status pill
+  const chip = (label, addr) => `<a class="chip-addr" href="${U.addrUrl(addr)}" rel="noopener" target="_blank"><span>${label}</span><code>${U.short(addr)}</code></a>`;
+  if (LW.C.luckwire) $('#foot-chain').innerHTML = chip('Contract', LW.C.luckwire) + chip(`Circuit #${LW.C.drawCircuitId}`, LW.C.circuits) + `<span class="chip-addr"><span>Chain</span><code>X Layer · ${LW.C.chainId}</code></span>`;
+  const footStatus = () => fetch('/api/health', { cache: 'no-store' }).then((r) => r.json()).then((h) => {
+    const el = $('#foot-status'); el.className = 'status-pill ' + h.status;
+    el.innerHTML = `<i></i>${h.status === 'ok' ? 'All systems go' : h.status === 'degraded' ? 'Running degraded' : 'Chain unreachable'} · block ${Number(h.checks.rpc.head || 0).toLocaleString('en')}`;
+  }).catch(() => { $('#foot-status').innerHTML = '<i></i>Status page'; });
+  footStatus(); setInterval(footStatus, 60000);
   render();
 
   // ---- PWA ----

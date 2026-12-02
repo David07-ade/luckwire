@@ -82,3 +82,17 @@ test('API docs: OpenAPI spec lists every endpoint', async ({ request }) => {
   const spec = await (await request.get('/openapi.json')).json();
   expect(Object.keys(spec.paths).sort()).toEqual(['/api/flags', '/api/giveaways', '/api/giveaways/{id}', '/api/health', '/api/log', '/api/pick/verify', '/api/verify/{id}']);
 });
+
+test('docs page: every endpoint card renders and "Try it" calls the live API', async ({ page }) => {
+  const errs = errorsOf(page);
+  await page.goto('/docs');
+  await expect(page.locator('article.ep')).toHaveCount(7);
+  await expect(page.locator('#hero-term .t-status')).toBeVisible({ timeout: 20_000 });
+  await page.locator('#getGiveaway input[name=id]').fill('abc');
+  await page.locator('#getGiveaway button[type=submit]').click();
+  await expect(page.locator('#getGiveaway .out-meta .code')).toHaveText('400');
+  await expect(page.locator('#getGiveaway .code-sample')).toContainText('/api/giveaways/abc');
+  await page.locator('#health button[type=submit]').click();
+  await expect(page.locator('#health .out-json')).toContainText('"chainId"', { timeout: 20_000 });
+  expect(errs).toEqual([]);
+});

@@ -43,8 +43,17 @@
   <div id="flag-banner" class="flag-banner" role="status" hidden></div>
   <main id="main" tabindex="-1"></main>
   <footer class="foot">
-    <p>Winners are picked by a TapeOut circuit of 5,160 NAND gates on X Layer. <span id="foot-addrs"></span></p>
-    <p><a href="https://x.com/luck_wire" rel="noopener">@luck_wire on X</a></p>
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a class="brand" href="#/"><svg viewBox="-130 -130 260 260" aria-hidden="true"><g stroke="#1A1038" stroke-width="12" stroke-linejoin="round"><path transform="rotate(-45)" d="M-33-26V-48A33 33 0 0 1 33-48V-26Z" fill="#2F5BFF"/><path transform="rotate(45)" d="M-33-26V-48A33 33 0 0 1 33-48V-26Z" fill="#FF7A1A"/><path transform="rotate(135)" d="M-33-26V-48A33 33 0 0 1 33-48V-26Z" fill="#FF4F9A"/><path transform="rotate(225)" d="M-33-26V-48A33 33 0 0 1 33-48V-26Z" fill="#FFD23F"/></g><circle r="16" fill="#fff" stroke="#1A1038" stroke-width="10"/></svg>Luckwire</a>
+        <p>Giveaways nobody can rig. The prize is locked onchain and a TapeOut circuit of 5,160 NAND gates on X Layer picks the winner.</p>
+        <a class="btn small ghost" href="https://x.com/luck_wire" rel="noopener" target="_blank">Follow @luck_wire on 𝕏</a>
+      </div>
+      <nav class="foot-col" aria-label="Use Luckwire"><p>Use it</p><a href="#/pick">Free picker</a><a href="#/new">Start a giveaway</a><a href="#/giveaways">Giveaways</a><a href="#/dashboard">Live dashboard</a></nav>
+      <nav class="foot-col" aria-label="Build on Luckwire"><p>Build on it</p><a href="/docs">API docs</a><a href="/openapi.json">openapi.json</a><a href="#/how">How the draw works</a><a href="#/admin">Ops &amp; status</a></nav>
+      <div class="foot-col"><p>Onchain</p><div class="chips" id="foot-chain"></div></div>
+    </div>
+    <div class="foot-bottom"><a class="status-pill" id="foot-status" href="#/admin"><i></i>Checking status…</a><span>Built on X Layer with TapeOut · no server picks the winners</span></div>
   </footer>
   <nav class="tabbar" aria-label="Sections">
     <a href="#/" data-r="home"><i>⌂</i>Home</a>
