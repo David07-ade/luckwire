@@ -3,7 +3,8 @@
    live block/events from LWLive, fairness maths from LWFair. */
 (() => {
   'use strict';
-  const PAL = ['#2F5BFF', '#FF7A1A', '#22D3A0', '#FFD23F', '#FF4F9A'];
+  const PAL = ['#FF6A1F', '#1A1038', '#FFFFFF']; // the whole palette: orange, ink, white
+  const DEMO_NAMES = ['@ada', '@bayo', '@cleo', '@dami', '@eli', '@femi', '@gus', '@hana', '@ife', '@jun', '@kemi', '@lia', '@mo', '@nora'];
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const bitsOf = (seed) => Array.from({ length: 24 }, (_, i) => (seed >> (23 - i)) & 1);
@@ -21,73 +22,87 @@
         <div class="page">
           <section class="carousel" aria-roledescription="carousel" aria-label="What Luckwire does">
             <div class="slides">
-              <article class="slide on" data-c="sun" aria-label="1 of 3">
+              <article class="slide on" aria-label="1 of 3">
                 <div>
-                  <h1>Giveaways nobody can <span class="sticker">rig.</span></h1>
+                  <h1>Giveaways nobody can rig.</h1>
                   <p class="lede">Lock the prize onchain, let your followers enter, and a TapeOut circuit on X Layer picks the winner. Anyone can re-run the draw.</p>
                   <div class="actions"><a class="btn big" href="#/new">Start a giveaway</a><a class="btn big ghost" href="#/pick">Pick a winner for free</a></div>
                 </div>
                 <div class="slide-art" id="s1-art"></div>
               </article>
-              <article class="slide" data-c="gum" aria-label="2 of 3">
+              <article class="slide" aria-label="2 of 3">
                 <div>
-                  <h1>The prize is locked <span class="sticker" style="background:var(--gum)">first.</span></h1>
+                  <h1>The prize is locked first.</h1>
                   <p class="lede">No more "did anyone actually get paid?" The prize sits in the contract before anyone enters, and the winner is paid in the same transaction as the draw.</p>
-                  <div class="actions"><a class="btn big gum" href="#/new">Lock a prize</a><a class="btn big ghost" href="#/how">How it works</a></div>
+                  <div class="actions"><a class="btn big" href="#/new">Lock a prize</a><a class="btn big ghost" href="#/how">How it works</a></div>
                 </div>
-                <div class="slide-art">${vaultSVG()}</div>
+                <div class="slide-art"><div class="vault-wrap">${vaultSVG()}</div></div>
               </article>
-              <article class="slide" data-c="mint" aria-label="3 of 3">
+              <article class="slide" aria-label="3 of 3">
                 <div>
-                  <h1>5,160 gates. <span class="sticker" style="background:var(--mint)">Zero</span> favourites.</h1>
+                  <h1>5,160 gates. Zero favourites.</h1>
                   <p class="lede">The draw is a circuit of NAND gates on TapeOut. Same inputs, same winner, every time. Run it yourself, right now, on mainnet.</p>
-                  <div class="actions"><button class="btn big mint" id="s3-run">Run the circuit live</button><a class="btn big ghost" href="#/dashboard">Open the dashboard</a></div>
+                  <div class="actions"><button class="btn big" id="s3-run">Run the circuit live</button><a class="btn big ghost" href="#/dashboard">Open the dashboard</a></div>
                   <p class="label" id="s3-out">No wallet needed. It's a free read from X Layer.</p>
                 </div>
-                <div class="slide-art"><div class="gatebox" id="s3-grid"></div></div>
+                <div class="slide-art"><div class="gatebox"><div id="s3-grid"></div><div class="gate-legend"><span>24 bands, one per circuit step</span><span><span class="gate-key"><i></i>bit 1</span> &nbsp;<span class="gate-key"><i class="zero"></i>bit 0</span></span></div></div></div>
               </article>
             </div>
-            <div class="dots" role="tablist">
-              <button role="tab" aria-label="Slide 1" class="on"></button><button role="tab" aria-label="Slide 2"></button><button role="tab" aria-label="Slide 3"></button>
-              <span class="arrows"><button class="btn small ghost" id="prev" aria-label="Previous slide">←</button><button class="btn small ghost" id="next" aria-label="Next slide">→</button></span>
+            <div class="car-nav">
+              <div class="car-tabs" role="tablist" aria-label="Slides">
+                <button class="car-tab on" role="tab" aria-selected="true" aria-label="Slide 1: the fair draw"><i></i><span>The fair draw</span><small>Watch a demo pick</small></button>
+                <button class="car-tab" role="tab" aria-selected="false" aria-label="Slide 2: the locked prize"><i></i><span>The locked prize</span><small>Paid in the same transaction</small></button>
+                <button class="car-tab" role="tab" aria-selected="false" aria-label="Slide 3: the open circuit"><i></i><span>The open circuit</span><small>Run it on mainnet</small></button>
+              </div>
+              <div class="car-arrows"><button class="car-arrow" id="prev" aria-label="Previous slide"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button><button class="car-arrow next" id="next" aria-label="Next slide"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button></div>
             </div>
           </section>
 
           <section class="strip" aria-label="Live numbers">
-            <div class="stat blue"><b id="w-g">…</b>giveaways</div>
-            <div class="stat mint"><b id="w-e">…</b>entries</div>
-            <div class="stat sun"><b id="w-p">…</b>paid out</div>
-            <div class="stat live"><span class="pulse"></span>X Layer block <b id="w-b">…</b></div>
+            <div class="stat"><b id="w-g">…</b>giveaways</div>
+            <div class="stat"><b id="w-e">…</b>entries</div>
+            <div class="stat"><b id="w-p">…</b>paid out</div>
+            <div class="stat live"><b id="w-b">…</b><span class="pulse"></span>live X Layer block</div>
           </section>
           <div class="ticker" id="ticker" hidden><div class="ticker-track" id="ticker-track"></div></div>
 
           <section class="cta2">
-            <div class="card" style="background:var(--mint)"><h2>Picking from replies?</h2><p class="muted">Paste them into the free picker. Watch the circuit pick, then post a link anyone can check.</p><a class="btn ink" href="#/pick">Open the free picker</a></div>
-            <div class="card" style="background:var(--sun)"><h2>See it running</h2><p class="muted">Live blocks, every draw, and the 5,160 gates lighting up on the dashboard.</p><a class="btn ink" href="#/dashboard">Open the dashboard</a></div>
+            <div class="card dark"><h2>Picking from replies?</h2><p class="muted">Paste them into the free picker. Watch the circuit pick, then post a link anyone can check.</p><a class="btn" href="#/pick">Open the free picker</a></div>
+            <div class="card"><h2>See it running</h2><p class="muted">Live blocks, every draw, and the 5,160 gates lighting up on the dashboard.</p><a class="btn ghost" href="#/dashboard">Open the dashboard</a></div>
           </section>
         </div>`;
 
       // slide art
-      const th = Theatre.mount($('#s1-art'), { seed: 11295915, pool: 14, caption: 'demo draw' });
+      const th = Theatre.mount($('#s1-art'), { seed: 11295915, pool: 14, caption: 'demo draw', names: DEMO_NAMES });
       const grid = GateGrid.mount($('#s3-grid'), { cols: 110 });
       grid.shimmer(7);
       $('#s3-run').addEventListener('click', () => liveRun(grid, $('#s3-out'), $('#s3-run')));
 
-      // carousel
-      const slides = [...document.querySelectorAll('.slide')], dots = [...document.querySelectorAll('.dots [role=tab]')];
-      let cur = 0, auto;
+      // carousel: labelled tabs fill while a slide plays; hover or focus pauses it
+      const car = $('.carousel'), slides = [...document.querySelectorAll('.slide')], tabs = [...document.querySelectorAll('.car-tab')];
+      const DUR = 7000; car.style.setProperty('--dur', DUR + 'ms');
+      let cur = 0, auto, left = DUR, startedAt = 0, paused = false;
       const go = (n) => {
         const prev = cur; cur = (n + slides.length) % slides.length;
-        slides.forEach((s, i) => { s.classList.toggle('on', i === cur); s.classList.toggle('out', i === prev && i !== cur); });
-        dots.forEach((d, i) => { d.classList.toggle('on', i === cur); d.setAttribute('aria-selected', i === cur); });
-        if (cur === 0) th.play();
+        slides.forEach((s, i) => { s.classList.toggle('on', i === cur); s.classList.toggle('out', i === prev && i !== cur); s.setAttribute('aria-hidden', i !== cur); });
+        tabs.forEach((t, i) => { t.classList.remove('on'); t.classList.toggle('seen', i < cur); t.setAttribute('aria-selected', i === cur); });
+        void tabs[cur].offsetWidth; tabs[cur].classList.add('on'); // restart the fill
+        if (cur === 0 && prev !== 0) th.play();
       };
-      const restart = () => { clearInterval(auto); timers.delete(auto); if (!reduce()) auto = every(() => go(cur + 1), 7000); };
-      dots.forEach((d, i) => d.addEventListener('click', () => { go(i); restart(); }));
-      $('#prev').addEventListener('click', () => { go(cur - 1); restart(); });
-      $('#next').addEventListener('click', () => { go(cur + 1); restart(); });
+      const schedule = (ms) => { clearTimeout(auto); timers.delete(auto); startedAt = performance.now(); left = ms; auto = setTimeout(() => { go(cur + 1); schedule(DUR); }, ms); timers.add(auto); };
+      const restart = () => { if (reduce()) { car.classList.add('still'); return; } schedule(DUR); };
+      const pause = () => { if (paused || reduce()) return; paused = true; car.classList.add('paused'); clearTimeout(auto); left = Math.max(400, left - (performance.now() - startedAt)); };
+      const resume = () => { if (!paused) return; paused = false; car.classList.remove('paused'); schedule(left); };
+      car.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && pause());
+      car.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && resume());
+      car.addEventListener('focusin', pause); car.addEventListener('focusout', (e) => !car.contains(e.relatedTarget) && resume());
+      tabs.forEach((t, i) => t.addEventListener('click', () => { go(i); paused = false; car.classList.remove('paused'); restart(); }));
+      $('#prev').addEventListener('click', () => { go(cur - 1); paused = false; car.classList.remove('paused'); restart(); });
+      $('#next').addEventListener('click', () => { go(cur + 1); paused = false; car.classList.remove('paused'); restart(); });
+      car.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { if (e.target.closest('.car-tabs, .car-arrows')) { go(cur + (e.key === 'ArrowRight' ? 1 : -1)); restart(); } } });
       let x0 = null; $('.slides').addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
       $('.slides').addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) { go(cur + (dx < 0 ? 1 : -1)); restart(); } x0 = null; });
+      slides.forEach((sl, i) => sl.setAttribute('aria-hidden', i !== 0));
       th.play(); restart();
 
       // live strip
@@ -98,6 +113,7 @@
     async function fillStrip() {
       try {
         const { count, list } = await loadAll();
+        if (!$('#w-g')) return; // left the page while loading
         const t = totals(list);
         countUp($('#w-g'), count); countUp($('#w-e'), t.entries);
         $('#w-p').textContent = Object.keys(t.paid).length ? Object.entries(t.paid).map(([k, v]) => `${fmtN(v)} ${k}`).join(' + ') : '0';
@@ -106,15 +122,15 @@
           const items = recent.map(({ x, p }) => `<span>${short(p.winner)} won <b>${fmt(p.amount, x.g.token)}</b> in “${esc(x.g.title)}”</span>`).join('');
           $('#ticker-track').innerHTML = items + items; $('#ticker').hidden = false;
         }
-      } catch { ['#w-g', '#w-e', '#w-p'].forEach((s) => ($(s).textContent = '–')); }
+      } catch { ['#w-g', '#w-e', '#w-p'].forEach((s) => { const el = $(s); if (el) el.textContent = '–'; }); }
     }
 
     function vaultSVG() {
       return `<svg class="vault" viewBox="0 0 420 420" role="img" aria-label="A coin drops into a vault and the padlock closes">
-        <rect class="box" x="40" y="150" width="340" height="250" rx="34" stroke-width="7"/>
-        <rect x="60" y="170" width="300" height="210" rx="22" fill="#2F5BFF" opacity=".12"/>
-        <g class="coin"><circle cx="210" cy="290" r="72" fill="#FFD23F" stroke="#1A1038" stroke-width="7"/><text x="210" y="300" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="46" fill="#1A1038">100</text><text x="210" y="332" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="700" font-size="20" fill="#1A1038">USD₮0</text></g>
-        <g transform="translate(300 64)"><path class="shackle" d="M18 70 V40 a30 30 0 0 1 60 0 V70" fill="none" stroke="#1A1038" stroke-width="14" stroke-linecap="round"/><rect x="0" y="62" width="96" height="82" rx="16" fill="#22D3A0" stroke="#1A1038" stroke-width="7"/><circle cx="48" cy="98" r="10" fill="#1A1038"/><rect x="43" y="100" width="10" height="24" rx="4" fill="#1A1038"/></g>
+        <rect class="box" x="40" y="150" width="340" height="250" rx="34" stroke-width="4"/>
+        <g class="inks" stroke-width="3" opacity=".18"><path d="M80 200h260M80 350h260"/></g>
+        <g class="coin"><circle cx="210" cy="285" r="70" fill="#FF6A1F"/><circle cx="210" cy="285" r="56" fill="none" stroke="#1A1038" stroke-opacity=".25" stroke-width="3"/><text x="210" y="295" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="42" fill="#1A1038">100</text><text x="210" y="324" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="700" font-size="18" fill="#1A1038">USD₮0</text></g>
+        <g transform="translate(300 64)"><path class="shackle inks" d="M18 70 V40 a30 30 0 0 1 60 0 V70" fill="none" stroke-width="12" stroke-linecap="round"/><rect class="ink" x="0" y="62" width="96" height="82" rx="18"/><circle cx="48" cy="98" r="10" fill="#FF6A1F"/><rect x="43" y="100" width="10" height="24" rx="4" fill="#FF6A1F"/></g>
       </svg>`;
     }
 
@@ -189,12 +205,12 @@
           <div class="tile"><div class="label"><span class="pulse"></span>Latest block</div><div class="big" id="d-block">…</div><div class="label" id="d-bt">&nbsp;</div></div>
           <div class="tile"><div class="label">Giveaways</div><div class="big" id="d-g">…</div><div class="label" id="d-open">&nbsp;</div></div>
           <div class="tile"><div class="label">Entries</div><div class="big" id="d-e">…</div><div class="label">across all giveaways</div></div>
-          <div class="tile" style="background:var(--sun);color:#1A1038"><div class="label" style="color:#3A2F66">Paid to winners</div><div class="big" id="d-p" style="font-size:clamp(1.4rem,2.6vw,2rem)">…</div><div class="label" style="color:#3A2F66" id="d-draws">&nbsp;</div></div>
+          <div class="tile" style="background:var(--acc);color:#1A1038;border-color:var(--acc)"><div class="label" style="color:#1A1038;opacity:.75">Paid to winners</div><div class="big" id="d-p" style="font-size:clamp(1.4rem,2.6vw,2rem)">…</div><div class="label" style="color:#1A1038;opacity:.75" id="d-draws">&nbsp;</div></div>
 
           <div class="tile wide tall">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap"><div><div class="label">The DRAW circuit, #${C.drawCircuitId}</div><h2 style="margin:.2rem 0 .6rem;font-size:1.5rem">5,160 NAND gates</h2></div><button class="btn small mint" id="d-run">Run a live draw</button></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap"><div><div class="label">The DRAW circuit, #${C.drawCircuitId}</div><h2 style="margin:.2rem 0 .6rem;font-size:1.5rem">5,160 NAND gates</h2></div><button class="btn small" id="d-run">Run a live draw</button></div>
             <div id="d-grid"></div>
-            <div class="gate-legend"><span>24 bands = 24 steps</span><span>blue band = seed bit 1, orange = 0</span></div>
+            <div class="gate-legend"><span>24 bands = 24 steps</span><span><span class="gate-key"><i></i>seed bit 1</span> &nbsp;<span class="gate-key"><i class="zero"></i>seed bit 0</span></span></div>
             <pre class="record" id="d-rec">Press "Run a live draw" to call the real circuit on mainnet.
 No wallet, no gas: it's a read.</pre>
           </div>
@@ -227,6 +243,7 @@ No wallet, no gas: it's a read.</pre>
     async function fillDash() {
       try {
         const { count, list } = await loadAll();
+        if (!$('#d-g')) return; // left the page while loading
         const t = totals(list);
         countUp($('#d-g'), count); countUp($('#d-e'), t.entries);
         $('#d-p').textContent = Object.keys(t.paid).length ? Object.entries(t.paid).map(([k, v]) => `${fmtN(v)} ${k}`).join(' + ') : '0';
@@ -235,21 +252,21 @@ No wallet, no gas: it's a read.</pre>
         list.forEach((x) => { const c = stateOf(x)[0]; by[c || 'cancelled']++; });
         $('#d-open').textContent = `${by.open} open now`;
         const max = Math.max(1, ...Object.values(by));
-        const rows = [['Open', by.open, 'var(--mint)'], ['Drawing', by.ready, 'var(--blue)'], ['Paid', by.done, 'var(--sun)'], ['Cancelled', by.cancelled, 'var(--muted)']];
+        const rows = [['Open', by.open, 'var(--acc)'], ['Drawing', by.ready, 'var(--ink)'], ['Paid', by.done, 'var(--acc)'], ['Cancelled', by.cancelled, 'var(--muted)']];
         $('#d-bars').innerHTML = rows.map(([l, n, c]) => `<div class="bar-row"><span>${l}</span><div class="bar-track"><div class="bar-fill" style="background:${c}" data-w="${(n / max) * 100}"></div></div><b>${n}</b></div>`).join('');
         requestAnimationFrame(() => document.querySelectorAll('.bar-fill').forEach((b) => (b.style.width = b.dataset.w + '%')));
         const ev = [];
         list.forEach((x) => {
-          ev.push({ k: x.id * 100, c: 'var(--tang)', t: `Giveaway “${esc(x.g.title)}” locked ${fmt(x.g.prize, x.g.token)}`, h: `#/g/${x.id}` });
-          x.picks.forEach((p, i) => ev.push({ k: x.id * 100 + i + 1, c: 'var(--sun)', t: `${short(p.winner)} won ${fmt(p.amount, x.g.token)}`, h: `#/g/${x.id}` }));
+          ev.push({ k: x.id * 100, c: 'var(--ink)', t: `Giveaway “${esc(x.g.title)}” locked ${fmt(x.g.prize, x.g.token)}`, h: `#/g/${x.id}` });
+          x.picks.forEach((p, i) => ev.push({ k: x.id * 100 + i + 1, c: 'var(--acc)', t: `${short(p.winner)} won ${fmt(p.amount, x.g.token)}`, h: `#/g/${x.id}` }));
         });
         ev.sort((a, b) => b.k - a.k);
         const liveText = (e) => ({ Entered: `${short(e.args.entrant)} entered giveaway #${e.args.id}`, Closed: `Entries locked on #${e.args.id} (${e.args.entries})`, Drawn: `${short(e.args.winner)} was drawn on #${e.args.id}`, Created: `New giveaway #${e.args.id}: “${esc(e.args.title)}”`, Cancelled: `Giveaway #${e.args.id} cancelled`, Rearmed: `Draw re-armed on #${e.args.id}`, CircuitFallback: `Circuit fallback on #${e.args.id}`, Owed: 'A payout is held for withdrawal' }[e.name] || e.name);
-        const live = window.LWLive.feed().filter((e) => e.name !== 'Drawn' && e.name !== 'Created').slice(0, 8).map((e) => ({ c: 'var(--mint)', t: '<b>live</b> ' + liveText(e), h: e.args.id !== undefined ? `#/g/${e.args.id}` : '#/dashboard' }));
+        const live = window.LWLive.feed().filter((e) => e.name !== 'Drawn' && e.name !== 'Created').slice(0, 8).map((e) => ({ c: 'var(--acc)', t: '<b>live</b> ' + liveText(e), h: e.args.id !== undefined ? `#/g/${e.args.id}` : '#/dashboard' }));
         ev.unshift(...live);
         $('#d-feed').innerHTML = ev.length ? ev.slice(0, 30).map((e, i) => `<li style="animation-delay:${i * 60}ms"><i style="background:${e.c}"></i><a href="${e.h}" style="color:inherit;text-decoration:none">${e.t}</a></li>`).join('')
-          : `<li><i style="background:var(--mint)"></i>No giveaways yet. The circuit is live and waiting.</li>`;
-      } catch (e) { $('#d-feed').innerHTML = `<li>${esc(errText(e))}</li>`; }
+          : `<li><i style="background:var(--acc)"></i>No giveaways yet. The circuit is live and waiting.</li>`;
+      } catch (e) { const f = $('#d-feed'); if (f) f.innerHTML = `<li>${esc(errText(e))}</li>`; }
     }
 
     // ---------------- staged free picker ----------------
@@ -259,12 +276,12 @@ No wallet, no gas: it's a read.</pre>
     const pickWinners = (entries, winners, blockHash) => L.fair.pickWinners(entries, winners, blockHash, runCircuit);
     const stepper = (n) => `<ol class="stepper">${['Drop entries', 'Seal the list', 'Catch a block', 'Circuit picks'].map((t, i) => `<li class="${i < n ? 'done' : i === n ? 'on' : ''}">${t}</li>`).join('')}</ol>`;
     const setStep = (n) => document.querySelectorAll('.stepper li').forEach((li, i) => { li.className = i < n ? 'done' : i === n ? 'on' : ''; });
-    const chipHTML = (name, i) => `<span class="chip" style="animation-delay:${Math.min(i, 40) * 25}ms"><i style="background:${PAL[i % 5]}"></i>${esc(name)}</span>`;
+    const chipHTML = (name, i) => `<span class="chip" style="animation-delay:${Math.min(i, 40) * 25}ms"><i style="background:${PAL[i % 3]}"></i>${esc(name)}</span>`;
 
     function pickForm() {
       if (!window.LWFlags.on('picker')) { main.innerHTML = '<div class="page"><h1>The free picker is taking a break</h1><p class="lede">Back shortly. Proof links you already have still work.</p></div>'; return; }
       main.innerHTML = `<div class="page">
-        <h1>Pick a winner, <span class="sticker" style="background:var(--mint)">provably.</span></h1>
+        <h1>Pick a winner, provably.</h1>
         <p class="lede">Free, no wallet. Drop in your replies and watch the TapeOut circuit pick from a block nobody saw coming.</p>
         ${stepper(0)}
         <div class="split stage" id="stage">
@@ -378,8 +395,8 @@ No wallet, no gas: it's a read.</pre>
       await new Promise((res) => { const f = (t) => { const p = Math.min(1, (t - t0) / (dur || 1)); const e = 1 - Math.pow(1 - p, 4); track.style.transform = `translateY(${-dist * e}px)`; if (p < 1) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
       $('#r-h').textContent = picks.length === 1 ? 'The winner is' : 'The winners are';
       confetti();
-      if (picks.length > 1) $('#more').innerHTML = picks.slice(1).map((p, i) => `<div class="prize" style="font-size:clamp(1.6rem,5vw,2.6rem);background:var(--card);color:var(--ink);margin-top:1rem">${i + 2}. ${esc(p.name)}</div>`).join('');
-      Theatre.mount($('#board'), { seed: first.seed, pool: first.pool, caption: `entry #${first.position + 1}` }).play();
+      if (picks.length > 1) $('#more').innerHTML = picks.slice(1).map((p, i) => `<div class="prize" style="font-size:clamp(1.6rem,5vw,2.6rem);background:var(--card);color:var(--ink);border-color:var(--edge);margin-top:1rem">${i + 2}. ${esc(p.name)}</div>`).join('');
+      Theatre.mount($('#board'), { seed: first.seed, pool: first.pool, caption: `entry #${first.position + 1}`, names: obj.e }).play();
       const tweet = `picked ${picks.length === 1 ? 'the winner' : picks.length + ' winners'} from ${pool} entries with @luck_wire, anyone can check the draw:`;
       $('#r-tweet').href = `https://x.com/intent/post?text=${encodeURIComponent(tweet)}&url=${encodeURIComponent(location.href)}`;
       $('#r-act').hidden = false;

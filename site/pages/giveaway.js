@@ -133,13 +133,13 @@
         const won = picks.find((p) => p.winner.toLowerCase() === W.account().toLowerCase());
         const left = wanted - picks.length;
         const odds = won ? 'Winner' : s === 2 ? 'Not this time' : `1 in ${Math.max(1, Math.round((n - picks.length) / Math.max(1, left)))}`;
-        $('#ticket').innerHTML = `<div class="ticket" style="${won ? 'background:var(--sun)' : ''}"><div class="no">#${String(myIndex + 1).padStart(4, '0')}</div><div class="odds">${won ? 'You' : 'Your odds'}<b>${odds}</b></div><div>Your lucky ticket</div></div>`;
+        $('#ticket').innerHTML = `<div class="ticket" style="${won ? 'background:var(--ink);color:var(--paper)' : ''}"><div class="no">#${String(myIndex + 1).padStart(4, '0')}</div><div class="odds">${won ? 'You' : 'Your odds'}<b>${odds}</b></div><div>Your lucky ticket</div></div>`;
       }
 
       const act = $('#act');
       if (open) {
         act.innerHTML = myIndex >= 0 ? `<a class="btn" href="${share}" target="_blank" rel="noopener">Tell your followers</a>`
-          : `<button class="btn big sun" id="enter">Enter with OKX Wallet</button><a class="btn ghost" href="${share}" target="_blank" rel="noopener">Share on X</a>`;
+          : `<button class="btn big" id="enter">Enter with OKX Wallet</button><a class="btn ghost" href="${share}" target="_blank" rel="noopener">Share on X</a>`;
         $('#enter')?.addEventListener('click', () => run(async () => { await doTx('Enter', (lw) => lw.enter(id)); N.follow(id, 'entrant'); }, id));
         clearInterval(tick);
         tick = setInterval(() => { const cd = $('#cd'); if (!cd) return clearInterval(tick); cd.textContent = until(g.closesAt); if (Number(g.closesAt) * 1000 <= Date.now()) { clearInterval(tick); render(); } }, 1000);
@@ -148,7 +148,7 @@
         $('#close').addEventListener('click', () => run(() => doTx('Lock entries', (lw) => lw.close(id)), id));
       } else if (s === 1) {
         const ready = head > Number(g.seedBlock);
-        act.innerHTML = `<button class="btn big sun" id="draw" ${ready ? '' : 'disabled'}>Draw winner ${Number(drawn) + 1} of ${wanted}</button><span class="muted">${ready ? 'Anyone can run the draw. It costs about $0.03 in gas.' : 'The seed block arrives in a few seconds.'}</span>`;
+        act.innerHTML = `<button class="btn big" id="draw" ${ready ? '' : 'disabled'}>Draw winner ${Number(drawn) + 1} of ${wanted}</button><span class="muted">${ready ? 'Anyone can run the draw. It costs about $0.03 in gas.' : 'The seed block arrives in a few seconds.'}</span>`;
         $('#draw').addEventListener('click', () => run(() => doTx('Draw', (lw) => lw.draw(id, { gasLimit: 15_000_000 })), id, true));
         if (!ready) setTimeout(() => location.hash === `#/g/${id}` && render(), 3000);
       } else if (s === 2) {
@@ -165,12 +165,12 @@
       const last = picks[picks.length - 1];
       if (last) {
         const th = Theatre.mount($('#board'), { seed: Number(last.seed), pool: Number(last.pool), caption: `winner ${picks.length} of ${wanted}` });
-        $('#board-note').textContent = 'Each row of pegs is one step of the TapeOut circuit. Where the marble lands is the winner\'s position.';
+        $('#board-note').textContent = 'Each of the 24 seed bits is one step of the TapeOut circuit. The highlight shows the running position; where it stops is the winner.';
         if (justDrew) { $('#board').scrollIntoView({ behavior: 'smooth', block: 'center' }); th.play().then(confetti); } else th.show();
         results(id, g, picks);
       } else {
         Theatre.mount($('#board'), { seed: 0, pool: Math.max(1, n), caption: 'waiting for the draw' });
-        $('#board-note').textContent = 'When the draw runs, the marble falls through 24 rows, one for each step of the circuit.';
+        $('#board-note').textContent = 'When the draw runs, the circuit reads the 24 seed bits one step at a time and stops on the winner.';
       }
       loadEntrants(id, n, picks.map((p) => p.winner.toLowerCase()));
     }
@@ -262,7 +262,7 @@
     async function run(fn, id, drew = false) {
       const clicked = document.activeElement;
       if (clicked && clicked.tagName === 'BUTTON') clicked.textContent = drew ? 'Running the circuit…' : 'Working…';
-      if (drew) { $('#board')?.classList.add('busy'); const n = $('#board-note'); if (n) n.textContent = 'Running 5,160 NAND gates on X Layer. Confirm in your wallet, then the marble drops.'; }
+      if (drew) { $('#board')?.classList.add('busy'); const n = $('#board-note'); if (n) n.textContent = 'Running 5,160 NAND gates on X Layer. Confirm in your wallet, then the circuit picks.'; }
       document.querySelectorAll('#act button, #host button').forEach((b) => (b.disabled = true));
       let ok = true; busy = true;
       try { await fn(); } catch (e) { ok = false; if (e.message !== 'no wallet') toast(errText(e), true); }
@@ -274,11 +274,11 @@
     function winnerCard({ who, amount, title, url }) {
       const W = 1200, H = 675, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
       const x = cv.getContext('2d'); const INK = '#1A1038';
-      x.fillStyle = '#F3EEFF'; x.fillRect(0, 0, W, H);
-      x.fillStyle = '#22D3A0'; x.beginPath(); x.arc(980, 330, 300, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#F5F3FA'; x.fillRect(0, 0, W, H);
+      x.fillStyle = INK; x.beginPath(); x.arc(980, 330, 300, 0, Math.PI * 2); x.fill();
       // clover
       x.save(); x.translate(960, 320); x.scale(1.9, 1.9); x.lineWidth = 8; x.strokeStyle = INK; x.lineJoin = 'round';
-      [[-45, '#2F5BFF'], [45, '#FF7A1A'], [135, '#FF4F9A'], [225, '#FFD23F']].forEach(([r, c]) => {
+      [[-45, '#FFFFFF'], [45, '#FF6A1F'], [135, '#FFFFFF'], [225, '#FFFFFF']].forEach(([r, c]) => {
         x.save(); x.rotate(r * Math.PI / 180); x.fillStyle = c; x.beginPath(); x.moveTo(-33, -26); x.lineTo(-33, -48); x.arc(0, -48, 33, Math.PI, 0); x.lineTo(33, -26); x.closePath(); x.fill(); x.stroke();
         x.beginPath(); x.arc(0, -89, 10, 0, Math.PI * 2); x.fill(); x.stroke(); x.restore();
       });
@@ -286,10 +286,10 @@
       x.fillStyle = INK; x.font = "800 44px 'Bricolage Grotesque', sans-serif"; x.fillText(who, 80, 150);
       x.font = "800 112px 'Bricolage Grotesque', sans-serif"; x.fillText('won', 80, 270);
       x.font = "800 96px 'Bricolage Grotesque', sans-serif";
-      const tw = x.measureText(amount).width; x.fillStyle = '#FF7A1A'; x.strokeStyle = INK; x.lineWidth = 6;
+      const tw = x.measureText(amount).width; x.fillStyle = '#FF6A1F'; x.strokeStyle = '#FF6A1F'; x.lineWidth = 6;
       x.beginPath(); x.roundRect(70, 300, tw + 40, 120, 22); x.fill(); x.stroke(); x.fillStyle = INK; x.fillText(amount, 90, 395);
       x.font = "600 34px 'Bricolage Grotesque', sans-serif"; x.fillText((title || '').slice(0, 44), 80, 500);
-      x.font = "500 26px 'Bricolage Grotesque', sans-serif"; x.fillStyle = '#4E4479';
+      x.font = "500 26px 'Bricolage Grotesque', sans-serif"; x.fillStyle = '#5B5577';
       x.fillText('Picked by a TapeOut circuit on X Layer. Anyone can re-run the draw.', 80, 560);
       x.fillText(url.slice(0, 70), 80, 600);
       cv.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'luckwire-winner.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });

@@ -5,7 +5,7 @@
      on a bad connection the app still opens).
    - Other same-origin files: network first, cache as the offline fallback.
    - /api/*, JSON-RPC and any POST: never cached (always live chain data). */
-const VERSION = 'lw-84ce8950c1';
+const VERSION = 'lw-503446a33f';
 const SHELL = [
   '/',
   '/docs',
@@ -13,12 +13,12 @@ const SHELL = [
   '/manifest.webmanifest',
   '/flags.json',
   '/openapi.json',
-  '/app.min.css?v=010a7f490f',
-  '/docs.min.css?v=273ece33b4',
-  '/docs.min.js?v=bbd60c9b43',
+  '/app.min.css?v=dfcdbd49bd',
+  '/docs.min.css?v=fe0731486a',
+  '/docs.min.js?v=4564165500',
   '/vendor/ethers.umd.min.js?v=532950515f',
   '/config.js?v=3eb855c58d',
-  '/lw.min.js?v=6bf40b576d',
+  '/lw.min.js?v=25f89dcf47',
   '/icons/icon-192.png',
   '/icons/icon-512.png'
 ];

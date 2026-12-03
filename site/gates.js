@@ -9,12 +9,12 @@
 (() => {
   'use strict';
   const BANDS = 24, PER = 215, TOTAL = BANDS * PER; // 5,160
-  const PAL = ['#2F5BFF', '#FF7A1A', '#22D3A0', '#FFD23F', '#FF4F9A'];
+  const PAL = ['#FF6A1F', '#1A1038']; // seed bit 1 = orange, bit 0 = ink (follows the theme)
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // one shared idle colour, refreshed when the theme changes
-  let IDLE = '#DCD3FA';
-  const readIdle = () => { IDLE = getComputedStyle(document.documentElement).getPropertyValue('--gate-idle').trim() || '#DCD3FA'; };
+  let IDLE = '#E4E0F0';
+  const readIdle = () => { const cs = getComputedStyle(document.documentElement); IDLE = cs.getPropertyValue('--gate-idle').trim() || '#E4E0F0'; PAL[1] = cs.getPropertyValue('--ink').trim() || '#1A1038'; };
   readIdle();
   const grids = new Set();
   new MutationObserver(() => { readIdle(); grids.forEach((g) => g.redraw()); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -74,11 +74,11 @@
       const reduce = reduced();
       const t0 = performance.now(), per = reduce ? 0 : ms / BANDS;
       for (let b = 0; b < BANDS; b++) {
-        const c = bits.length ? (bits[b] ? 0 : 1) : b % PAL.length;
+        const c = bits.length ? (bits[b] ? 0 : 1) : b % 2;
         for (let k = 0; k < PER; k++) {
           const i = b * PER + k;
           const jitter = reduce ? 0 : ((k * 97) % PER) / PER * per * 0.9; // a fixed shuffle inside each band
-          lit[i] = t0 + b * per + jitter; col[i] = (c + ((k * 7) % 11 === 0 ? 2 : 0)) % PAL.length;
+          lit[i] = t0 + b * per + jitter; col[i] = c;
         }
       }
       loop(t0 + ms + 400);
@@ -95,7 +95,7 @@
         if (!shimmering || !document.body.contains(cv)) return;
         if (!visible()) { shimmerT = setTimeout(step, 600); return; } // asleep while hidden
         const now = performance.now();
-        for (let n = 0; n < 14; n++) { s = (s * 1103515245 + 12345) & 0x7fffffff; const i = s % TOTAL; lit[i] = now; col[i] = s % PAL.length; active.add(i); }
+        for (let n = 0; n < 14; n++) { s = (s * 1103515245 + 12345) & 0x7fffffff; const i = s % TOTAL; lit[i] = now; col[i] = s % 3 ? 1 : 0; active.add(i); }
         for (const i of active) { if (now - lit[i] > 1400) { lit[i] = 0; active.delete(i); } cell(i, now); }
         ctx.globalAlpha = 1;
         shimmerT = setTimeout(step, 140);

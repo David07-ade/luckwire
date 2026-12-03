@@ -33,7 +33,9 @@ test('free picker: entries → sealed → block → circuit pick → proof link 
   const errs = errorsOf(page);
   await page.goto('/#/pick');
   await page.locator('textarea').first().fill('ada\ngrace\nlinus\nmargaret\nken\nADA');
-  await page.locator('form button[type=submit], button:has-text("Pick")').first().click({ force: true });
+  const submit = page.locator('#pick button[type=submit]');
+  await submit.evaluate((b) => b.scrollIntoView({ block: 'center' })); // clear of the phone tab bar
+  await submit.click();
   await page.waitForURL(/#\/pick\/\d+\/[A-Za-z0-9_-]+$/, { timeout: 60_000 });
   await expect(page.locator('#r-h')).toHaveText(/winner/i, { timeout: 30_000 });
   await expect(page.locator('#r-proof')).toContainText('run live on X Layer');
@@ -140,4 +142,47 @@ test('buttons respond on the first tap: theme switch works before the app script
   const before = await page.evaluate(() => document.documentElement.dataset.theme);
   await page.locator('#theme').click();
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).not.toBe(before);
+});
+
+test('home carousel: tabs and arrows switch slides, the draw card lands on the winner', async ({ page }) => {
+  const errs = errorsOf(page);
+  await page.goto('/#/');
+  // the demo draw: 11,295,915 mod 14 = 1, so @bayo wins
+  await expect(page.locator('#s1-art .draw-pool li.won')).toContainText('@bayo', { timeout: 8000 });
+  await expect(page.locator('#s1-art .draw-bits li.on')).toHaveCount(24);
+  await expect(page.locator('#s1-art .draw-win')).toContainText('@bayo wins');
+  const active = () => page.evaluate(() => [...document.querySelectorAll('.slide')].findIndex((s) => s.classList.contains('on')));
+  await page.locator('#next').click(); expect(await active()).toBe(1);
+  await expect(page.locator('.car-tab').nth(1)).toHaveAttribute('aria-selected', 'true');
+  await page.locator('.car-tab').nth(2).click(); expect(await active()).toBe(2);
+  await page.locator('#prev').click(); await page.locator('#prev').click(); expect(await active()).toBe(0);
+  await page.locator('#prev').click(); expect(await active()).toBe(2); // wraps around
+  // arrows are proper tap targets
+  const box = await page.locator('#next').boundingBox();
+  expect(box.width).toBeGreaterThanOrEqual(40); expect(box.height).toBeGreaterThanOrEqual(40);
+  expect(errs).toEqual([]);
+});
+
+test('palette: home uses only ink, orange and white (plus tints of them)', async ({ page }) => {
+  await page.goto('/#/');
+  await page.waitForTimeout(1500);
+  const hues = await page.evaluate(() => {
+    const out = new Set();
+    const hueOf = (c) => {
+      const m = c.match(/rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)/); if (!m) return null;
+      if (m[4] !== undefined && Number(m[4]) < 0.15) return null;
+      const [r, g, b] = [m[1], m[2], m[3]].map((x) => x / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+      if (d < 0.12) return 'neutral'; // white, near-white, near-greys
+      let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360;
+      return h;
+    };
+    for (const el of document.querySelectorAll('body *')) {
+      const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+      for (const c of [cs.backgroundColor, cs.color]) { const h = hueOf(c); if (h === null || h === 'neutral') continue; out.add(Math.round(h)); }
+    }
+    return [...out];
+  });
+  // ink/violet family ~245-260, orange ~20-25
+  const bad = hues.filter((h) => !((h >= 235 && h <= 275) || (h >= 10 && h <= 30)));
+  expect(bad, `unexpected hues: ${bad.join(', ')}`).toEqual([]);
 });

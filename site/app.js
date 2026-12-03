@@ -27,7 +27,7 @@
 
   // ---- theme ----
   const themeBtn = $('#theme');
-  const syncTheme = () => { const d = document.documentElement.dataset.theme === 'dark'; themeBtn.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); document.querySelector('meta[name=theme-color]').content = d ? '#130C31' : '#F3EEFF'; };
+  const syncTheme = () => { const d = document.documentElement.dataset.theme === 'dark'; themeBtn.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); document.querySelector('meta[name=theme-color]').content = d ? '#110D22' : '#F5F3FA'; };
   // the click itself is handled by the inline script in index.html (works before this file loads)
   syncTheme();
   addEventListener('scroll', () => $('#bar').classList.toggle('scrolled', scrollY > 8), { passive: true });

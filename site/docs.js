@@ -12,7 +12,7 @@
 
   // ---- theme (same switch as the app) ----
   const themeBtn = $('#theme');
-  const syncTheme = () => { const d = document.documentElement.dataset.theme === 'dark'; themeBtn.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); $('meta[name=theme-color]').content = d ? '#130C31' : '#F3EEFF'; };
+  const syncTheme = () => { const d = document.documentElement.dataset.theme === 'dark'; themeBtn.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); $('meta[name=theme-color]').content = d ? '#110D22' : '#F5F3FA'; };
   themeBtn.addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; localStorage.setItem('lw-theme', t); syncTheme(); });
   syncTheme();
   addEventListener('scroll', () => $('#bar').classList.toggle('scrolled', scrollY > 8), { passive: true });

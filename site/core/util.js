@@ -46,7 +46,7 @@
   function confetti() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const box = document.createElement('div'); box.className = 'confetti';
-    const cols = ['#2F5BFF', '#FF7A1A', '#22D3A0', '#FFD23F', '#FF4F9A'];
+    const cols = ['#FF6A1F', '#1A1038', '#FF6A1F', '#FFFFFF', '#FF8A4F'];
     box.innerHTML = Array.from({ length: 70 }, (_, i) =>
       `<i style="left:${(i * 37) % 100}%;background:${cols[i % 5]};--dx:${((i * 53) % 200) - 100}px;--r:${(i * 97) % 720}deg;animation-delay:${(i % 10) * 40}ms"></i>`).join('');
     document.body.appendChild(box); setTimeout(() => box.remove(), 2600);

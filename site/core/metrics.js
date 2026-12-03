@@ -27,7 +27,7 @@
       try { navigator.sendBeacon?.('/api/log', new Blob([JSON.stringify({ ...e, ua: navigator.userAgent.slice(0, 120), v: window.LW_VERSION })], { type: 'application/json' })); } catch { /* best effort */ }
     }
   }
-  addEventListener('error', (ev) => error('error', ev.message || 'script error', { src: (ev.filename || '').split('/').pop(), line: ev.lineno }));
+  addEventListener('error', (ev) => { if (/ResizeObserver loop/.test(ev.message || '')) return; error('error', ev.message || 'script error', { src: (ev.filename || '').split('/').pop(), line: ev.lineno }); }); // the ResizeObserver note is a harmless browser warning
   addEventListener('unhandledrejection', (ev) => error('rejection', ev.reason?.shortMessage || ev.reason?.message || String(ev.reason)));
 
   const pct = (arr, p) => { if (!arr.length) return 0; const s = [...arr].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor((p / 100) * s.length))]; };

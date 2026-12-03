@@ -12,8 +12,8 @@
     const clear = () => { offs.forEach((f) => f()); offs = []; timers.forEach(clearInterval); timers = []; };
 
     const badge = (state, text) => {
-      const m = { good: ['✓', 'var(--mint)'], warn: ['!', 'var(--sun)'], bad: ['✕', 'var(--gum)'], idle: ['…', 'var(--soft)'] }[state];
-      return `<span class="st st-${state}"><i style="background:${m[1]}">${m[0]}</i>${esc(text)}</span>`;
+      const m = { good: ['✓', 'var(--ink)', 'var(--paper)'], warn: ['!', 'var(--acc)', '#1A1038'], bad: ['✕', 'var(--acc)', '#1A1038'], idle: ['…', 'var(--soft)', 'var(--ink)'] }[state];
+      return `<span class="st st-${state}"><i style="background:${m[1]};color:${m[2]};border-color:transparent">${m[0]}</i>${esc(text)}</span>`;
     };
     const ms = (v) => (v ? `${Math.round(v).toLocaleString('en')} ms` : '–');
     const pct = (v) => `${(v * 100).toFixed(v && v < 0.1 ? 1 : 0)}%`;
