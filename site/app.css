@@ -28,7 +28,7 @@
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 450 1.0625rem/1.5 var(--sans); min-height: 100vh; display: flex; flex-direction: column; transition: background-color .35s ease, color .35s ease; }
-main { flex: 1; width: 100%; max-width: 74rem; margin: 0 auto; padding: .5rem 1.25rem 5rem; outline: none; }
+main { flex: 1; width: 100%; max-width: 74rem; margin: 0 auto; padding: .5rem 1.25rem 2.5rem; outline: none; }
 a { color: var(--ink); text-underline-offset: 3px; text-decoration-thickness: 1.5px; text-decoration-color: var(--acc); }
 :focus-visible { outline: 2.5px solid var(--acc); outline-offset: 3px; border-radius: 6px; }
 main:focus, main:focus-visible { outline: none; }
@@ -75,7 +75,7 @@ p { max-width: 40rem; margin: 0 0 1rem; }
   /* 16px text in fields: iPhones zoom the whole page into anything smaller */
   input, select, textarea { font-size: 16px !important; }
   .tabbar a.on { background: var(--ink); color: var(--paper); }
-  main { padding-bottom: 7rem; }
+  main { padding-bottom: 1.5rem; }
   .tools .btn.start { display: none; }
 }
 
@@ -112,7 +112,7 @@ h3 { font-size: 1.25rem; letter-spacing: -.02em; margin: 0 0 .3rem; }
 body { overflow-x: hidden; }
 /* every slide sits in the same grid cell: the box is as tall as the tallest slide,
    so switching (or auto-advancing) never changes the page height */
-.slides { position: relative; display: grid; }
+.slides { position: relative; display: grid; overflow-x: clip; overflow-y: visible; }
 .slide { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3.5rem; align-items: center; opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s; }
 .slide.on { opacity: 1; visibility: visible; transition: opacity .35s ease; }
 .slide h1 { max-width: 11ch; }
@@ -126,7 +126,7 @@ body { overflow-x: hidden; }
 .slide.on .slide-copy > :nth-child(4) { animation-delay: .2s; }
 .slide.on .slide-art { animation: sArt .8s cubic-bezier(.2,.8,.2,1) both .05s; }
 @keyframes sRise { from { opacity: 0; transform: translateY(16px); } }
-@keyframes sArt { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 36px)) scale(.97); } }
+@keyframes sArt { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 20px)); } }
 
 /* controls: labelled tabs that fill while a slide plays, plus round arrows */
 .car-nav { display: flex; align-items: center; gap: 1.25rem; margin-top: 2rem; padding-top: 1.1rem; border-top: 1.5px solid var(--edge); }
@@ -152,7 +152,7 @@ body { overflow-x: hidden; }
 @media (max-width: 52rem) {
   /* phones: the controls sit on top like a segmented switch, the slide fits one screen */
   .carousel { margin-top: .75rem; }
-  .car-nav { order: -1; margin: 0 0 1.25rem; padding: 0 0 .9rem; border-top: 0; border-bottom: 1.5px solid var(--edge); gap: .75rem; }
+  .car-nav { margin: 1.25rem 0 0; padding: .9rem 0 0; gap: .75rem; }
   .car-tabs { gap: .6rem; }
   .car-tab { font-size: .85rem; gap: .45rem; }
   .car-tab span { white-space: normal; }
@@ -408,7 +408,7 @@ textarea { min-height: 10rem; font: 450 .85rem/1.5 var(--mono); }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
 .confetti i { position: absolute; top: -20px; width: 10px; height: 16px; border: 0; border-radius: 3px; animation: fall 1.9s cubic-bezier(.2,.6,.4,1) forwards; }
 @keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--r)); } }
-.foot { width: 100%; margin-top: 3rem; background: var(--ink); color: var(--paper); border-top: var(--line); }
+.foot { width: 100%; margin-top: 2rem; background: var(--ink); color: var(--paper); border-top: var(--line); }
 [data-theme="dark"] .foot { background: #0A0717; border-top-color: var(--edge); }
 .foot-top { max-width: 74rem; margin: 0 auto; padding: 2.8rem 1.25rem 2rem; display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, .8fr)) minmax(0, 1.2fr); gap: 2rem; }
 @media (max-width: 62rem) { .foot-top { grid-template-columns: 1fr 1fr; } .foot-brand { grid-column: 1 / -1; } }
@@ -499,7 +499,7 @@ body.offline .bar { box-shadow: inset 0 -4px 0 var(--bad); }
 .boot-card { height: 16rem; margin-top: 1rem; border-radius: 24px; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 a, button, input, select, textarea, label, summary { touch-action: manipulation; }
-.foot, .cta2 { content-visibility: auto; contain-intrinsic-size: auto 420px; }
+.foot { content-visibility: auto; contain-intrinsic-size: auto 420px; }
 
 /* ---------- free picker form ---------- */
 .pk { gap: .85rem; }
@@ -530,7 +530,7 @@ a, button, input, select, textarea, label, summary { touch-action: manipulation;
   .slide .lede { font-size: .95rem; line-height: 1.45; }
   .slide .actions { flex-wrap: nowrap; margin-top: .9rem; }
   .slide .actions .btn.big { padding: .72rem .9rem; font-size: .93rem; }
-  .car-nav { margin-bottom: 1rem; padding-bottom: .75rem; }
+  .car-nav { margin-top: 1rem; padding-top: .75rem; }
   .draw-pool { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .draw-pool li { padding: .38rem .3rem; text-align: center; font-size: .72rem; }
   .draw-pool li small { display: none; }

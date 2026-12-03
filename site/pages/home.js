@@ -104,11 +104,11 @@
         if (stop) { if (auto) { clearTimeout(auto); auto = 0; left = Math.max(500, left - (performance.now() - startedAt)); } }
         else if (!auto) schedule(left);
       };
-      // a tap: show the new slide, and on a phone bring the whole slide into view
+      // a tap: show the new slide; on a phone, scroll only if its top is hidden under the header
       const reveal = () => {
         if (innerWidth > 832) return;
         const r = car.getBoundingClientRect(), top = (document.querySelector('.bar')?.offsetHeight || 64) + 8;
-        if (r.top < top - 1 || r.top > innerHeight * 0.45) scrollTo({ top: scrollY + r.top - top, behavior: reduce() ? 'auto' : 'smooth' });
+        if (r.top < top - 24) scrollTo({ top: scrollY + r.top - top, behavior: reduce() ? 'auto' : 'smooth' }); // only when the slide's top is really hidden
       };
       const user = (n, dir) => { go(n, dir); clearTimeout(auto); auto = 0; left = DUR; hold.delete('focus'); sync(); reveal(); };
       tabs.forEach((t, i) => t.addEventListener('click', () => user(i)));
