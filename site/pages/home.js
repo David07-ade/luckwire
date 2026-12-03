@@ -23,7 +23,7 @@
           <section class="carousel" aria-roledescription="carousel" aria-label="What Luckwire does">
             <div class="slides">
               <article class="slide on" aria-label="1 of 3">
-                <div>
+                <div class="slide-copy">
                   <h1>Giveaways nobody can rig.</h1>
                   <p class="lede">Lock the prize onchain, let your followers enter, and a TapeOut circuit on X Layer picks the winner. Anyone can re-run the draw.</p>
                   <div class="actions"><a class="btn big" href="#/new">Start a giveaway</a><a class="btn big ghost" href="#/pick">Pick a winner for free</a></div>
@@ -31,15 +31,15 @@
                 <div class="slide-art" id="s1-art"></div>
               </article>
               <article class="slide" aria-label="2 of 3">
-                <div>
+                <div class="slide-copy">
                   <h1>The prize is locked first.</h1>
                   <p class="lede">No more "did anyone actually get paid?" The prize sits in the contract before anyone enters, and the winner is paid in the same transaction as the draw.</p>
                   <div class="actions"><a class="btn big" href="#/new">Lock a prize</a><a class="btn big ghost" href="#/how">How it works</a></div>
                 </div>
-                <div class="slide-art"><div class="vault-wrap">${vaultSVG()}</div></div>
+                <div class="slide-art"><div class="vault-wrap" id="vault">${vaultSVG()}<ol class="vsteps" aria-hidden="true"><li>Prize locked</li><li>Circuit draws</li><li>Winner paid</li></ol></div></div>
               </article>
               <article class="slide" aria-label="3 of 3">
-                <div>
+                <div class="slide-copy">
                   <h1>5,160 gates. Zero favourites.</h1>
                   <p class="lede">The draw is a circuit of NAND gates on TapeOut. Same inputs, same winner, every time. Run it yourself, right now, on mainnet.</p>
                   <div class="actions"><button class="btn big" id="s3-run">Run the circuit live</button><a class="btn big ghost" href="#/dashboard">Open the dashboard</a></div>
@@ -78,32 +78,56 @@
       grid.shimmer(7);
       $('#s3-run').addEventListener('click', () => liveRun(grid, $('#s3-out'), $('#s3-run')));
 
-      // carousel: labelled tabs fill while a slide plays; hover or focus pauses it
+      // carousel: labelled tabs fill while a slide plays. It holds still while you
+      // hover it, while it's off screen and while the tab is hidden, so an idle page
+      // never moves. All slides share one grid cell, so its height never changes.
       const car = $('.carousel'), slides = [...document.querySelectorAll('.slide')], tabs = [...document.querySelectorAll('.car-tab')];
+      const vault = $('#vault');
       const DUR = 7000; car.style.setProperty('--dur', DUR + 'ms');
-      let cur = 0, auto, left = DUR, startedAt = 0, paused = false;
-      const go = (n) => {
+      let cur = 0, auto = 0, left = DUR, startedAt = 0;
+      const hold = new Set();
+      const go = (n, dir = n > cur ? 1 : -1) => {
         const prev = cur; cur = (n + slides.length) % slides.length;
-        slides.forEach((s, i) => { s.classList.toggle('on', i === cur); s.classList.toggle('out', i === prev && i !== cur); s.setAttribute('aria-hidden', i !== cur); });
+        car.style.setProperty('--dir', dir);
+        slides.forEach((sl, i) => { sl.classList.toggle('on', i === cur); sl.setAttribute('aria-hidden', i !== cur); });
         tabs.forEach((t, i) => { t.classList.remove('on'); t.classList.toggle('seen', i < cur); t.setAttribute('aria-selected', i === cur); });
         void tabs[cur].offsetWidth; tabs[cur].classList.add('on'); // restart the fill
-        if (cur === 0 && prev !== 0) th.play();
+        if (cur === prev) return;
+        if (cur === 0) th.play();
+        if (cur === 1) { vault.classList.remove('run'); void vault.offsetWidth; vault.classList.add('run'); }
+        if (cur === 2 && !$('#s3-run').disabled) grid.run(bitsOf(crypto.getRandomValues(new Uint32Array(1))[0] & 0xffffff), 2000);
       };
-      const schedule = (ms) => { clearTimeout(auto); timers.delete(auto); startedAt = performance.now(); left = ms; auto = setTimeout(() => { go(cur + 1); schedule(DUR); }, ms); timers.add(auto); };
-      const restart = () => { if (reduce()) { car.classList.add('still'); return; } schedule(DUR); };
-      const pause = () => { if (paused || reduce()) return; paused = true; car.classList.add('paused'); clearTimeout(auto); left = Math.max(400, left - (performance.now() - startedAt)); };
-      const resume = () => { if (!paused) return; paused = false; car.classList.remove('paused'); schedule(left); };
-      car.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && pause());
-      car.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && resume());
-      car.addEventListener('focusin', pause); car.addEventListener('focusout', (e) => !car.contains(e.relatedTarget) && resume());
-      tabs.forEach((t, i) => t.addEventListener('click', () => { go(i); paused = false; car.classList.remove('paused'); restart(); }));
-      $('#prev').addEventListener('click', () => { go(cur - 1); paused = false; car.classList.remove('paused'); restart(); });
-      $('#next').addEventListener('click', () => { go(cur + 1); paused = false; car.classList.remove('paused'); restart(); });
-      car.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { if (e.target.closest('.car-tabs, .car-arrows')) { go(cur + (e.key === 'ArrowRight' ? 1 : -1)); restart(); } } });
-      let x0 = null; $('.slides').addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
-      $('.slides').addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) { go(cur + (dx < 0 ? 1 : -1)); restart(); } x0 = null; });
+      const schedule = (ms) => { clearTimeout(auto); timers.delete(auto); startedAt = performance.now(); left = ms; auto = setTimeout(() => { auto = 0; go(cur + 1, 1); left = DUR; sync(); }, ms); timers.add(auto); };
+      const sync = () => {
+        const stop = hold.size > 0 || reduce();
+        car.classList.toggle('paused', stop); car.classList.toggle('still', reduce());
+        if (stop) { if (auto) { clearTimeout(auto); auto = 0; left = Math.max(500, left - (performance.now() - startedAt)); } }
+        else if (!auto) schedule(left);
+      };
+      // a tap: show the new slide, and on a phone bring the whole slide into view
+      const reveal = () => {
+        if (innerWidth > 832) return;
+        const r = car.getBoundingClientRect(), top = (document.querySelector('.bar')?.offsetHeight || 64) + 8;
+        if (r.top < top - 1 || r.top > innerHeight * 0.45) scrollTo({ top: scrollY + r.top - top, behavior: reduce() ? 'auto' : 'smooth' });
+      };
+      const user = (n, dir) => { go(n, dir); clearTimeout(auto); auto = 0; left = DUR; hold.delete('focus'); sync(); reveal(); };
+      tabs.forEach((t, i) => t.addEventListener('click', () => user(i)));
+      $('#prev').addEventListener('click', () => user(cur - 1, -1));
+      $('#next').addEventListener('click', () => user(cur + 1, 1));
+      car.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hold.add('hover'); sync(); } });
+      car.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hold.delete('hover'); sync(); } });
+      car.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) { hold.add('focus'); sync(); } });
+      car.addEventListener('focusout', (e) => { if (!car.contains(e.relatedTarget)) { hold.delete('focus'); sync(); } });
+      car.addEventListener('keydown', (e) => { if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && e.target.closest('.car-tabs, .car-arrows')) user(cur + (e.key === 'ArrowRight' ? 1 : -1), e.key === 'ArrowRight' ? 1 : -1); });
+      const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) hold.delete('away'); else hold.add('away'); sync(); }, { threshold: 0.35 });
+      io.observe(car); offs.add(() => io.disconnect());
+      const vis = () => { if (document.hidden) hold.add('hidden'); else hold.delete('hidden'); sync(); };
+      document.addEventListener('visibilitychange', vis); offs.add(() => document.removeEventListener('visibilitychange', vis));
+      let x0 = null, y0 = null;
+      $('.slides').addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+      $('.slides').addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) user(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); x0 = null; });
       slides.forEach((sl, i) => sl.setAttribute('aria-hidden', i !== 0));
-      th.play(); restart();
+      th.play(); sync();
 
       // live strip
       liveBlock($('#w-b'));
@@ -126,11 +150,17 @@
     }
 
     function vaultSVG() {
-      return `<svg class="vault" viewBox="0 0 420 420" role="img" aria-label="A coin drops into a vault and the padlock closes">
-        <rect class="box" x="40" y="150" width="340" height="250" rx="34" stroke-width="4"/>
-        <g class="inks" stroke-width="3" opacity=".18"><path d="M80 200h260M80 350h260"/></g>
-        <g class="coin"><circle cx="210" cy="285" r="70" fill="#FF6A1F"/><circle cx="210" cy="285" r="56" fill="none" stroke="#1A1038" stroke-opacity=".25" stroke-width="3"/><text x="210" y="295" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="42" fill="#1A1038">100</text><text x="210" y="324" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="700" font-size="18" fill="#1A1038">USD₮0</text></g>
-        <g transform="translate(300 64)"><path class="shackle inks" d="M18 70 V40 a30 30 0 0 1 60 0 V70" fill="none" stroke-width="12" stroke-linecap="round"/><rect class="ink" x="0" y="62" width="96" height="82" rx="18"/><circle cx="48" cy="98" r="10" fill="#FF6A1F"/><rect x="43" y="100" width="10" height="24" rx="4" fill="#FF6A1F"/></g>
+      return `<svg class="vault" viewBox="0 0 440 300" role="img" aria-label="A 100 USD₮0 prize drops into the vault and locks, the circuit draws, and the prize goes straight to the winner">
+        <path class="v-ground" d="M20 282H420"/>
+        <g class="v-coin"><circle cx="150" cy="40" r="30" fill="#FF6A1F"/><circle cx="150" cy="40" r="23" fill="none" stroke="#1A1038" stroke-opacity=".22" stroke-width="2.5"/><text x="150" y="47" text-anchor="middle" class="v-coin-t">100</text></g>
+        <rect class="v-body" x="40" y="96" width="220" height="186" rx="24"/>
+        <rect class="v-slot" x="112" y="90" width="76" height="12" rx="6"/>
+        <circle class="v-dial-o" cx="150" cy="190" r="50"/>
+        <g class="v-dial"><circle class="v-dial-i" cx="150" cy="190" r="35"/><path class="v-tick" d="M150 160v12M150 208v12M120 190h12M168 190h12"/><circle cx="150" cy="190" r="6" fill="#FF6A1F"/></g>
+        <g transform="translate(222 52)"><path class="v-shackle" d="M13 46V29a16 16 0 0 1 32 0v17" fill="none" stroke-width="8" stroke-linecap="round"/><rect class="v-lockbody" x="0" y="42" width="58" height="46" rx="12"/><circle cx="29" cy="61" r="6" fill="#FF6A1F"/><rect x="26" y="63" width="6" height="12" rx="3" fill="#FF6A1F"/></g>
+        <path class="v-path" d="M150 190 Q 255 100 360 191" fill="none"/>
+        <g class="v-win"><rect class="v-chip" x="300" y="168" width="120" height="46" rx="14"/><text x="360" y="197" text-anchor="middle" class="v-chip-t">@bayo</text></g>
+        <g class="v-pay"><circle cx="150" cy="190" r="15" fill="#FF6A1F" stroke="#1A1038" stroke-opacity=".25" stroke-width="2"/></g>
       </svg>`;
     }
 
@@ -285,11 +315,14 @@ No wallet, no gas: it's a read.</pre>
         <p class="lede">Free, no wallet. Drop in your replies and watch the TapeOut circuit pick from a block nobody saw coming.</p>
         ${stepper(0)}
         <div class="split stage" id="stage">
-          <form id="pick" class="card" novalidate>
-            <label>Entries <span class="hint">One per line: handles, wallets, anything. Duplicates are removed.</span><textarea name="list" required placeholder="@ade_onchain&#10;@marble_mia&#10;@0xkofi"></textarea></label>
-            <label>Winners<input name="winners" type="number" min="1" max="20" value="1"></label>
+          <form id="pick" class="card pk" novalidate>
+            <div class="pk-head"><label for="pk-add">Add entries</label><span class="pk-count" id="pk-count" aria-live="polite">0 entries</span></div>
+            <div class="pk-add"><input id="pk-add" type="text" placeholder="@handle or wallet" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="enter"><button type="button" class="btn ink" id="pk-addbtn">Add</button></div>
+            <p class="pk-hint">Type one, tap Add, type the next. Got a list? <button type="button" class="linkish" id="pk-paste">Paste it</button> or drop it in the box below.</p>
+            <label class="pk-list">Your list <span class="hint">One per line. Duplicates are removed. Edit it freely.</span><textarea name="list" rows="6" required autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@ade_onchain&#10;@marble_mia&#10;@0xkofi"></textarea></label>
+            <div class="pk-win"><span id="pk-wl">Winners</span><div class="num" role="group" aria-labelledby="pk-wl"><button type="button" data-d="-1" aria-label="Fewer winners">−</button><input name="winners" type="number" inputmode="numeric" min="1" max="20" value="1" aria-label="Number of winners"><button type="button" data-d="1" aria-label="More winners">+</button></div></div>
             <p class="err" id="perr" role="alert" style="margin:0"></p>
-            <div><button class="btn big" type="submit">Seal the list and pick</button></div>
+            <button class="btn big pk-go" type="submit">Seal the list and pick</button>
           </form>
           <div class="hopper" id="hopper"><div class="empty-h">Your entries drop in here as you type.</div></div>
         </div></div>`;
@@ -297,6 +330,7 @@ No wallet, no gas: it's a read.</pre>
       let shown = [];
       const sync = () => {
         const e = parseEntries(ta.value);
+        $('#pk-count').textContent = `${e.length.toLocaleString('en')} ${e.length === 1 ? 'entry' : 'entries'}`;
         if (!e.length) { hop.innerHTML = '<div class="empty-h">Your entries drop in here as you type.</div>'; shown = []; return; }
         if (e.length < shown.length || e.slice(0, shown.length).some((x, i) => x !== shown[i])) { hop.innerHTML = ''; shown = []; }
         const add = e.slice(shown.length, shown.length + 120);
@@ -307,6 +341,20 @@ No wallet, no gas: it's a read.</pre>
         c.textContent = e.length;
       };
       ta.addEventListener('input', sync);
+      // quick add: one name at a time; the keyboard stays open between names
+      const addIn = $('#pk-add');
+      const splitNames = (v) => v.split(/[\n,;]+/).flatMap((p) => { p = p.trim(); return /^(?:[@]\S+|0x[0-9a-fA-F]+)(?:\s+(?:[@]\S+|0x[0-9a-fA-F]+))+$/.test(p) ? p.split(/\s+/) : [p]; }).filter(Boolean);
+      const append = (names) => { if (!names.length) return; const cur = ta.value.replace(/\s+$/, ''); ta.value = (cur ? cur + '\n' : '') + names.join('\n'); sync(); };
+      const addNow = () => { const names = splitNames(addIn.value); addIn.value = ''; append(names); addIn.focus(); };
+      addIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addNow(); } });
+      addIn.addEventListener('paste', (e) => { const t = e.clipboardData && e.clipboardData.getData('text'); if (t && /[\n,]/.test(t)) { e.preventDefault(); append(splitNames(t)); } });
+      const addBtn = $('#pk-addbtn');
+      addBtn.addEventListener('pointerdown', (e) => e.preventDefault()); // keep the keyboard up
+      addBtn.addEventListener('click', addNow);
+      const pasteBtn = $('#pk-paste');
+      if (!(navigator.clipboard && navigator.clipboard.readText)) pasteBtn.replaceWith('paste it');
+      else pasteBtn.addEventListener('click', async () => { try { const t = await navigator.clipboard.readText(); if (t.trim()) { append(t.split(/\r?\n/).map((x) => x.trim()).filter(Boolean)); toast('Pasted from your clipboard.'); } else toast('Your clipboard is empty.'); } catch { toast('Allow clipboard access, or paste into the box below.', true); } });
+      document.querySelectorAll('.pk-win [data-d]').forEach((b) => b.addEventListener('click', () => { const w = $('#pick').winners; w.value = Math.max(1, Math.min(20, (Number(w.value) || 1) + Number(b.dataset.d))); }));
       $('#pick').addEventListener('submit', async (ev) => {
         ev.preventDefault();
         const f = ev.target, err = $('#perr'); err.textContent = '';

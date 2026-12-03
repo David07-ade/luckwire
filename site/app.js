@@ -30,6 +30,10 @@
   const syncTheme = () => { const d = document.documentElement.dataset.theme === 'dark'; themeBtn.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode'); document.querySelector('meta[name=theme-color]').content = d ? '#110D22' : '#F5F3FA'; };
   // the click itself is handled by the inline script in index.html (works before this file loads)
   syncTheme();
+  // phones: hide the bottom tab bar while the keyboard is up, so it never covers what you type
+  const isField = (el) => el && el.matches && el.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]), textarea, select');
+  document.addEventListener('focusin', (e) => { if (isField(e.target)) document.body.classList.add('typing'); });
+  document.addEventListener('focusout', () => setTimeout(() => document.body.classList.toggle('typing', isField(document.activeElement)), 60));
   addEventListener('scroll', () => $('#bar').classList.toggle('scrolled', scrollY > 8), { passive: true });
 
   // ---- wallet ----

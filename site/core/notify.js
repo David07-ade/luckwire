@@ -65,7 +65,7 @@
   function paint() {
     if (!bell) return;
     const u = unread();
-    bell.innerHTML = `<span aria-hidden="true">🔔</span>${u ? `<b>${u > 9 ? '9+' : u}</b>` : ''}`;
+    bell.innerHTML = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13.5V9a5 5 0 0 1 10 0v4.5l1.5 2h-13zM8.3 17.5a1.9 1.9 0 0 0 3.4 0"/></svg>${u ? `<b>${u > 9 ? '9+' : u}</b>` : ''}`;
     bell.setAttribute('aria-label', u ? `Notifications, ${u} unread` : 'Notifications');
     if (panel.hidden) return;
     const perm = 'Notification' in window ? Notification.permission : 'unsupported';

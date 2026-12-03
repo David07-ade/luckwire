@@ -186,3 +186,31 @@ test('palette: home uses only ink, orange and white (plus tints of them)', async
   const bad = hues.filter((h) => !((h >= 235 && h <= 275) || (h >= 10 && h <= 30)));
   expect(bad, `unexpected hues: ${bad.join(', ')}`).toEqual([]);
 });
+
+test('picker: quick add keeps the keyboard up, splits lists, and -/+ sets winners', async ({ page }) => {
+  await page.goto('/#/pick');
+  const add = page.locator('#pk-add');
+  await add.click(); await add.fill('@ada'); await add.press('Enter');
+  await add.fill('@ben, @cleo'); await page.locator('#pk-addbtn').click();
+  await add.fill('@dami @eli'); await add.press('Enter');
+  await expect(page.locator('textarea[name=list]')).toHaveValue('@ada\n@ben\n@cleo\n@dami\n@eli');
+  await expect(page.locator('#pk-count')).toHaveText('5 entries');
+  expect(await page.evaluate(() => document.activeElement.id)).toBe('pk-add');
+  await page.locator('.pk-win [data-d="1"]').click(); await page.locator('.pk-win [data-d="1"]').click(); await page.locator('.pk-win [data-d="-1"]').click();
+  await expect(page.locator('input[name=winners]')).toHaveValue('2');
+  // text fields are 16px on phones so iOS never zooms the page
+  const fs = await add.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(fs).toBeGreaterThanOrEqual(16);
+});
+
+test('carousel never changes the page height, and an idle page stays put', async ({ page }) => {
+  await page.goto('/#/');
+  await page.waitForTimeout(1500);
+  const hs = await page.evaluate(() => [...document.querySelectorAll('.slide')].map((s) => Math.round(s.getBoundingClientRect().height)));
+  expect(new Set(hs).size).toBe(1);
+  const h0 = await page.evaluate(() => document.body.scrollHeight);
+  for (let i = 0; i < 3; i++) { await page.locator('#next').click(); await page.waitForTimeout(250); expect(await page.evaluate(() => document.body.scrollHeight)).toBe(h0); }
+  // off screen: autoplay holds, so nothing moves while you read further down
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await page.waitForTimeout(400);
+  expect(await page.evaluate(() => document.querySelector('.carousel').classList.contains('paused'))).toBe(true);
+});
