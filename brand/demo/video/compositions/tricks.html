@@ -1,0 +1,97 @@
+<template>
+  <style>
+    @font-face { font-family: 'Bricolage Grotesque'; src: url('assets/fonts/bricolage.woff2') format('woff2'); font-weight: 200 800; }
+    @font-face { font-family: 'Martian Mono'; src: url('assets/fonts/martian.woff2') format('woff2'); font-weight: 100 800; }
+    #root { position: absolute; inset: 0; background: #F5F3FA; color: #1A1038; font-family: 'Bricolage Grotesque', sans-serif; overflow: hidden; }
+    .cap { position: absolute; left: 256px; top: 78px; width: 1408px; height: 130px; }
+    .kick { position: absolute; left: 0; top: 0; font-size: 30px; font-weight: 650; color: #5B5577; letter-spacing: -.01em; }
+    .head { position: absolute; left: 0; top: 42px; font-size: 60px; font-weight: 750; letter-spacing: -.035em; line-height: 1.05; white-space: nowrap; }
+    .head .w { display: inline-block; margin-right: .22em; }
+    .win { position: absolute; left: 256px; top: 228px; width: 1408px; height: 792px; border-radius: 22px; overflow: hidden; background: #fff;
+      box-shadow: 0 0 0 1.5px #DCD7EA, 0 1px 2px rgba(26,16,56,.06), 0 30px 60px -30px rgba(26,16,56,.35); }
+    .cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(0.733333); }
+    .zoom { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    .media { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+    .hl { position: absolute; border: 6px solid #FF6A1F; border-radius: 18px; opacity: 0; }
+    .hl.ink { border-color: #1A1038; border-style: dashed; }
+    .tag { position: absolute; left: 50%; bottom: calc(100% + 14px); transform: translateX(-50%); white-space: nowrap; background: #FF6A1F; color: #1A1038;
+      font: 750 42px 'Bricolage Grotesque', sans-serif; padding: 10px 22px; border-radius: 14px; }
+    .hl.ink .tag { background: #1A1038; color: #F5F3FA; }
+    .hl.side .tag { left: auto; right: calc(100% + 16px); bottom: auto; top: 50%; transform: translateY(-50%); }
+    .veil { position: absolute; inset: 0; background: rgba(245,243,250,.7); opacity: 0; }
+    .term { position: absolute; left: 370px; top: 262px; width: 1180px; background: #1A1038; color: #F1EEFA; border-radius: 22px; padding: 34px 44px 38px;
+      box-shadow: 0 1px 2px rgba(26,16,56,.2), 0 40px 80px -36px rgba(26,16,56,.6); opacity: 0; }
+    .ttl { font: 600 28px 'Bricolage Grotesque', sans-serif; color: #A8A1C4; margin-bottom: 18px; }
+    .tl { display: none; font: 400 28px/1.6 'Martian Mono', monospace; white-space: nowrap; letter-spacing: -.02em; }
+    .tl .pr { color: #A8A1C4; margin-right: .6em; }
+    .tl.bad { color: #FF6A1F; font-weight: 500; }
+    .tl.why { font: 600 30px/1.4 'Bricolage Grotesque', sans-serif; color: #F1EEFA; margin: 6px 0 4px; white-space: normal; }
+    .tl.meta { color: #A8A1C4; font-size: 28px; }
+    .tl.gap { height: 14px; }
+    .tl.ok { color: #F1EEFA; }
+    
+  </style>
+  <div id="root" data-composition-id="tricks" data-width="1920" data-height="1080" data-start="0" data-duration="15">
+    <div class="cap">
+      <div class="kick" id="tricks-k0">Trick 2 of 5</div>
+      <h2 class="head" id="tricks-h0"><span class="w">Draw</span><span class="w">right</span><span class="w">now,</span><span class="w">before</span><span class="w">the</span><span class="w">seed</span><span class="w">block.</span></h2>
+      <div class="kick" id="tricks-k1">Then</div>
+      <h2 class="head" id="tricks-h1"><span class="w">Block</span><span class="w">77,604,739</span><span class="w">lands.</span><span class="w">Nobody</span><span class="w">knew</span><span class="w">its</span><span class="w">hash.</span></h2>
+      <div class="kick" id="tricks-k2">Trick 3 of 5</div>
+      <h2 class="head" id="tricks-h2"><span class="w">Sneak</span><span class="w">my</span><span class="w">friend</span><span class="w">back</span><span class="w">in</span><span class="w">after</span><span class="w">the</span><span class="w">close.</span></h2>
+      <div class="kick" id="tricks-k3">Trick 4 of 5</div>
+      <h2 class="head" id="tricks-h3"><span class="w">My</span><span class="w">friend</span><span class="w">tries</span><span class="w">to</span><span class="w">enter</span><span class="w">late.</span></h2>
+    </div>
+    <div class="win"><div class="cam"><div class="zoom"><img id="tricks-bg" class="clip media" src="assets/t2-bg.png" data-start="0" data-duration="15" data-track-index="1" alt=""></div></div><div class="veil" id="tricks-veil"></div></div>
+    <div class="term" id="tricks-term"><div class="ttl">Host's wallet, calling the Luckwire contract</div><div class="tl cmd" id="tricks-b0l0"><span class="pr">$</span>host.draw(giveaway 0)</div><div class="tl bad" id="tricks-b0l1">✕ Rejected: TooEarly. The seed block isn’t mined yet.</div><div class="tl meta" id="tricks-b0l2">mined in block 77,604,738  ·  tx 0x8f2b2c49…917c</div><div class="tl gap" id="tricks-b1l0"></div><div class="tl ok" id="tricks-b1l1">▸ block 77,604,739 mined, 0 transactions in it</div><div class="tl meta" id="tricks-b1l2">  hash 0x30d9b37308a1fe6c8707…c9f5ed</div><div class="tl gap" id="tricks-b2l0"></div><div class="tl cmd" id="tricks-b2l1"><span class="pr">$</span>host.addEntries(giveaway 0, [0x7099…79C8])</div><div class="tl bad" id="tricks-b2l2">✕ Rejected: EntriesClosed. The list is locked.</div><div class="tl meta" id="tricks-b2l3">mined in block 77,604,741  ·  tx 0x5a89eaff…c2f4</div><div class="tl gap" id="tricks-b3l0"></div><div class="tl cmd" id="tricks-b3l1"><span class="pr">$</span>friend.enter(giveaway 0)</div><div class="tl bad" id="tricks-b3l2">✕ Rejected: EntriesClosed. Too late.</div><div class="tl meta" id="tricks-b3l3">mined in block 77,604,742  ·  tx 0xb6e48495…81be</div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const words = (sel, at) => tl.fromTo(sel + ' .w', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, stagger: 0.067, ease: 'power2.out' }, at);
+    const fadeIn = (sel, at, d = 0.2) => tl.fromTo(sel, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: d, ease: 'power2.out' }, at);
+    const out = (sel, at) => tl.to(sel, { opacity: 0, filter: 'blur(8px)', duration: 0.18, ease: 'power2.in' }, at);
+    const type = (sel, at, len) => tl.fromTo(sel, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: Math.max(0.25, len / 36), ease: 'steps(' + Math.max(1, len) + ')' }, at);
+    const show = (sel, at) => tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.01 }, at);
+    const box = (sel, at) => tl.fromTo(sel, { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.25, ease: 'power3.out' }, at);
+    const term = (sel, at) => tl.fromTo(sel, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.45, ease: 'expo.out' }, at);
+    const veil = (sel, at) => tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power2.out' }, at);
+    veil('#tricks-veil', 0.05);
+    term('#tricks-term', 0.15);
+    fadeIn('#tricks-k0', 0.1); words('#tricks-h0', 0.18);
+    out('#tricks-h0', 4.2); out('#tricks-k0', 4.2);
+    fadeIn('#tricks-k1', 4.4); words('#tricks-h1', 4.48);
+    out('#tricks-h1', 7.2); out('#tricks-k1', 7.2);
+    fadeIn('#tricks-k2', 7.4); words('#tricks-h2', 7.48);
+    out('#tricks-h2', 11); out('#tricks-k2', 11);
+    fadeIn('#tricks-k3', 11.2); words('#tricks-h3', 11.28);
+    tl.set('#tricks-b0l0', { display: 'block' }, 0.8);
+    type('#tricks-b0l0', 0.8, 23);
+    tl.set('#tricks-b0l1', { display: 'block' }, 1.9000000000000001);
+    fadeIn('#tricks-b0l1', 1.9000000000000001, 0.18);
+    tl.set('#tricks-b0l2', { display: 'block' }, 2.4000000000000004);
+    fadeIn('#tricks-b0l2', 2.4000000000000004, 0.18);
+    tl.set('#tricks-b1l0', { display: 'block' }, 4.6);
+    fadeIn('#tricks-b1l0', 4.6, 0.18);
+    tl.set('#tricks-b1l1', { display: 'block' }, 4.6);
+    fadeIn('#tricks-b1l1', 4.6, 0.18);
+    tl.set('#tricks-b1l2', { display: 'block' }, 5.1);
+    fadeIn('#tricks-b1l2', 5.1, 0.18);
+    tl.set('#tricks-b2l0', { display: 'block' }, 7.6);
+    fadeIn('#tricks-b2l0', 7.6, 0.18);
+    tl.set('#tricks-b2l1', { display: 'block' }, 7.6);
+    type('#tricks-b2l1', 7.6, 44);
+    tl.set('#tricks-b2l2', { display: 'block' }, 9.1);
+    fadeIn('#tricks-b2l2', 9.1, 0.18);
+    tl.set('#tricks-b2l3', { display: 'block' }, 9.6);
+    fadeIn('#tricks-b2l3', 9.6, 0.18);
+    tl.set('#tricks-b3l0', { display: 'block' }, 11.4);
+    fadeIn('#tricks-b3l0', 11.4, 0.18);
+    tl.set('#tricks-b3l1', { display: 'block' }, 11.4);
+    type('#tricks-b3l1', 11.4, 26);
+    tl.set('#tricks-b3l2', { display: 'block' }, 12.5);
+    fadeIn('#tricks-b3l2', 12.5, 0.18);
+    tl.set('#tricks-b3l3', { display: 'block' }, 13);
+    fadeIn('#tricks-b3l3', 13, 0.18);
+    window.__timelines["tricks"] = tl;
+  </script>
+</template>

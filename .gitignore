@@ -6,3 +6,9 @@ cache/
 *.mp4
 test-results/
 playwright-report/
+
+# demo recording scratch
+brand/demo/footage/*-frames/
+brand/demo/footage/*.png
+brand/demo/video/.hyperframes/
+brand/demo/video/assets/*.png

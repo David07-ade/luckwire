@@ -30,7 +30,7 @@
         <ol class="draw-bits">${st.map((s) => `<li class="${s.bit ? 'one' : ''}">${s.bit}</li>`).join('')}</ol>
         <div class="draw-row"><span>${n(pool)} ${pool === 1 ? 'entry' : 'entries'}${caption ? `, ${esc(caption)}` : ''}</span><span>position <b class="draw-rem">0</b></span></div>
         ${chips
-          ? `<ol class="draw-pool">${Array.from({ length: pool }, (_, i) => (names ? `<li><small>#${i}</small>${esc(label(i))}</li>` : `<li>#${i}</li>`)).join('')}</ol>`
+          ? `<ol class="draw-pool${names && names.some((x) => String(x).length > 9) ? ' long' : ''}">${Array.from({ length: pool }, (_, i) => (names ? `<li><small>#${i}</small>${esc(label(i))}</li>` : `<li>#${i}</li>`)).join('')}</ol>`
           : `<div class="draw-track"><i class="draw-mark" data-n="0"></i></div><div class="draw-scale"><span>0</span><span>${n(pool - 1)}</span></div>`}
         <div class="draw-out"><span class="draw-sum">${waiting ? 'seed mod entries = winner' : `${n(seed)} mod ${n(pool)} = <b>${final}</b>`}</span><span class="draw-win">${waiting ? 'Not drawn yet' : `${esc(label(final))} wins`}</span></div>
       </div>`;

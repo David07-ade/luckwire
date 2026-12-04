@@ -77,12 +77,14 @@
 
     // ---- giveaway page -----------------------------------------------------
 
-    async function giveawayView(id, justDrew = false) {
-      if (!justDrew) main.innerHTML = `<p class="muted">Loading giveaway #${id}…</p>`;
+    // quiet: a live refresh (someone entered...) updates in place, no loading flash, scroll kept
+    async function giveawayView(id, justDrew = false, quiet = false) {
+      const keepY = quiet ? scrollY : null;
+      if (!justDrew && !quiet) main.innerHTML = `<p class="muted">Loading giveaway #${id}…</p>`;
       // live: re-render when a chain event touches this giveaway (someone enters, draws...)
       unlive?.(); unlive = window.LWLive.on('event', (e) => {
         if (busy || Number(e.args.id) !== id || location.hash !== `#/g/${id}`) return;
-        clearTimeout(liveT); liveT = setTimeout(() => giveawayView(id, e.name === 'Drawn'), 400);
+        clearTimeout(liveT); liveT = setTimeout(() => giveawayView(id, e.name === 'Drawn', true), 400);
       });
       let g, entries, drawn, picks, head;
       try { ({ g, entries, drawn, picks } = await S.getOne(id, { force: justDrew })); head = await read.getBlockNumber(); }
@@ -91,6 +93,8 @@
       const open = s === 0 && Number(g.closesAt) * 1000 > Date.now();
       const isHost = W.account() && W.account().toLowerCase() === g.host.toLowerCase();
       const myIndex = W.account() && n ? await myPosition(id, n) : -1;
+      // small giveaways: show who is in the draw on the draw card (positions match entrants until the 2nd pick)
+      const names = n && n <= 24 && picks.length <= 1 ? await lwRead.entrants(id, 0, n).then((l) => l.map((a) => short(a))).catch(() => null) : null;
 
       let status, cls;
       if (open) { status = `Entries open, closing in <span id="cd">${until(g.closesAt)}</span>`; cls = 'open'; }
@@ -164,15 +168,16 @@
       // the board: latest draw, or an idle preview
       const last = picks[picks.length - 1];
       if (last) {
-        const th = Theatre.mount($('#board'), { seed: Number(last.seed), pool: Number(last.pool), caption: `winner ${picks.length} of ${wanted}` });
+        const th = Theatre.mount($('#board'), { seed: Number(last.seed), pool: Number(last.pool), caption: `winner ${picks.length} of ${wanted}`, names: picks.length === 1 ? names : null });
         $('#board-note').textContent = 'Each of the 24 seed bits is one step of the TapeOut circuit. The highlight shows the running position; where it stops is the winner.';
         if (justDrew) { $('#board').scrollIntoView({ behavior: 'smooth', block: 'center' }); th.play().then(confetti); } else th.show();
         results(id, g, picks);
       } else {
-        Theatre.mount($('#board'), { seed: 0, pool: Math.max(1, n), caption: 'waiting for the draw' });
+        Theatre.mount($('#board'), { seed: 0, pool: Math.max(1, n), caption: 'waiting for the draw', names });
         $('#board-note').textContent = 'When the draw runs, the circuit reads the 24 seed bits one step at a time and stops on the winner.';
       }
-      loadEntrants(id, n, picks.map((p) => p.winner.toLowerCase()));
+      const le = loadEntrants(id, n, picks.map((p) => p.winner.toLowerCase()));
+      if (keepY != null) { await le.catch(() => {}); scrollTo(0, keepY); }
     }
 
     async function myPosition(id, n) {
@@ -267,7 +272,7 @@
       let ok = true; busy = true;
       try { await fn(); } catch (e) { ok = false; if (e.message !== 'no wallet') toast(errText(e), true); }
       busy = false; S.invalidate(id);
-      if (location.hash === `#/g/${id}`) giveawayView(id, drew && ok);
+      if (location.hash === `#/g/${id}`) giveawayView(id, drew && ok, true); // refresh in place, no loading flash
     }
 
     // ---- winner card (PNG for X) --------------------------------------------

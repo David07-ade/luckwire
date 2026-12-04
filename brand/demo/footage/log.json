@@ -1,0 +1,152 @@
+{
+  "startedAt": "2026-12-04T08:45:34.222Z",
+  "contract": "0xa26AfF69c0f1b978A8aa00F40c57AfE5ca5CbF83",
+  "circuits": "0x4Cf4eDeA8d17635dE3289AfE6D32E884Cea93937",
+  "drawCircuitId": 2,
+  "cheats": [
+    {
+      "label": "Cancel and restart until my friend wins",
+      "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+      "fn": "cancel",
+      "args": [
+        "0"
+      ],
+      "ok": false,
+      "error": "WrongStatus",
+      "hash": "0x5d9f17ed53564d259ca0bba8dae355b0c94a60570f0fbf323c44a8fba808f7f5",
+      "block": 77604733,
+      "status": 0,
+      "at": 1796374002934,
+      "marker": 61.54
+    },
+    {
+      "label": "Draw now, before the seed block exists",
+      "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+      "fn": "draw",
+      "args": [
+        "0"
+      ],
+      "ok": false,
+      "error": "TooEarly",
+      "hash": "0x8f2b2c49d89876ade70f00a9e278f939222446267b87938eab8d7b1bf2c7917c",
+      "block": 77604738,
+      "status": 0,
+      "at": 1796374010532,
+      "marker": 69.13
+    },
+    {
+      "label": "Sneak my friend in again after close",
+      "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+      "fn": "addEntries",
+      "args": [
+        "0",
+        "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+      ],
+      "ok": false,
+      "error": "EntriesClosed",
+      "hash": "0x5a89eaff1a9dcb03070c04de191e79d6fcb7382113b8cbea59d304b9a7c1c2f4",
+      "block": 77604741,
+      "status": 0,
+      "at": 1796374013728,
+      "marker": 72.33
+    },
+    {
+      "label": "Friend tries to enter after close",
+      "from": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+      "fn": "enter",
+      "args": [
+        "0"
+      ],
+      "ok": false,
+      "error": "EntriesClosed",
+      "hash": "0xb6e48495d854d52ac906dc435a8b5a00abb52b298b294a9f2c0169b4ae2681be",
+      "block": 77604742,
+      "status": 0,
+      "at": 1796374014490,
+      "marker": 73.09
+    },
+    {
+      "label": "Draw again for a different winner",
+      "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+      "fn": "draw",
+      "args": [
+        "0"
+      ],
+      "ok": false,
+      "error": "WrongStatus",
+      "hash": "0x97fb2e5eb193b8cb9d907722363605b848bf1d053169429bcd07436cf1ffb73b",
+      "block": 77604790,
+      "status": 0,
+      "at": 1796374064062,
+      "marker": 122.66
+    }
+  ],
+  "markers": {
+    "create_start": 0,
+    "create_submit": 8.67,
+    "created": 20.66,
+    "entries_start": 23.18,
+    "entries_done": 53.88,
+    "entrants_list": 58.62,
+    "cheat1": 61.45,
+    "close_click": 64.9,
+    "closed": 67.09,
+    "cheat2": 69.08,
+    "blocks_resume": 70.06,
+    "seed_mined": 72.3,
+    "cheat3": 72.3,
+    "cheat4": 73.03,
+    "ready_to_draw": 73.83,
+    "s_draw_click": 0.8,
+    "s_landed": 9.72,
+    "cheat5": 122.6,
+    "s_cheat5": 13.25,
+    "s_proof_open": 18,
+    "s_rerun_click": 20.02,
+    "s_rerun_done": 22.46
+  },
+  "facts": {
+    "host": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+    "friend": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+    "stranger": "0x71be63f3384f5fb98995898a86b02fb2426c5788",
+    "entrants": [
+      "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+      "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+      "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+      "0x976ea74026e726554db657fa54763abd0c3a0aa9",
+      "0x14dc79964da2c08b23698b3d3cc7ca32193d9955",
+      "0x23618e81e3f5cdf7f54c3d65f7fbc0abf5b21e8f",
+      "0xa0ee7a142d267c1f36714e4a8f75612f20a79720",
+      "0xbcd4042de499d14e55001ccbb24a551f3b954096"
+    ],
+    "id": 0,
+    "closeBlock": 77604737,
+    "seedBlock": 77604739,
+    "entriesHash": "0x90145bf32df1d2a957ccf75bf55ba42e03cdaf1ad7b06b9d0fb73c8fb7d7f422",
+    "seedBlockHash": "0x30d9b37308a1fe6c8707ce9faa2b79feccd62e41a3eef3f56a761b9e3bc9f5ed",
+    "seedBlockTime": 1796373811,
+    "seedBlockTxs": 0,
+    "hostFootage": {
+      "mp4": "C:\\Users\\D\\luckwire\\brand\\demo\\footage\\host.mp4",
+      "firstFrameT": 1796373941.402962,
+      "frames": 754
+    },
+    "strangerOffset": 109.34700012207031,
+    "winner": "0x14dC79964da2C08b23698B3D3cc7Ca32193d9955",
+    "position": 6,
+    "seed": 2983346,
+    "pool": 10,
+    "output": 6,
+    "verified": true,
+    "amount": "4.95",
+    "friendWon": false,
+    "rerunText": "The circuit returned 6 again. Same winner.",
+    "strangerFootage": {
+      "mp4": "C:\\Users\\D\\luckwire\\brand\\demo\\footage\\stranger.mp4",
+      "firstFrameT": 1796374050.74601,
+      "frames": 829
+    }
+  }
+}

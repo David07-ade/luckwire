@@ -227,6 +227,8 @@ body { overflow-x: hidden; }
 .draw-pool { list-style: none; margin: -.4rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); gap: .4rem; }
 .draw-pool li { position: relative; padding: .5rem .55rem; border-radius: 10px; border: 1.5px solid var(--edge); font: 600 .84rem/1.15 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background-color .12s, border-color .12s, color .12s; }
 .draw-pool li small { display: block; font: 500 .64rem var(--mono); color: var(--muted); margin-bottom: .1rem; }
+.draw-pool.long { grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); }
+.draw-pool.long li { font: 500 .74rem/1.2 var(--mono); letter-spacing: -.02em; }
 .draw-pool li.cur { border-color: var(--ink); background: var(--soft); }
 .draw-pool li.won { background: var(--acc); border-color: var(--acc); color: #1A1038; }
 .draw-pool li.won small { color: #1A1038; opacity: .7; }
