@@ -554,3 +554,15 @@ a, button, input, select, textarea, label, summary { touch-action: manipulation;
   .tabbar a i svg { width: 1.15rem; height: 1.15rem; }
 }
 @media (max-width: 56rem) { .hopper { min-height: 7rem; } .stage { min-height: 0; } }
+
+/* phones: the top bar must fit a connected address (in-app wallet browsers are ~360-390px wide) */
+html, body { overflow-x: clip; }
+@media (max-width: 34rem) {
+  .bar-in { gap: .5rem; padding: .7rem .85rem; }
+  .brand { font-size: 1.22rem; gap: .4rem; }
+  .brand svg { width: 1.75rem; height: 1.75rem; }
+  .tools { gap: .4rem; min-width: 0; }
+  .tools > * { flex: none; }
+  #connect { padding: .6rem .7rem; font-size: .86rem; max-width: 7.6rem; overflow: hidden; text-overflow: ellipsis; display: block; }
+}
+@media (max-width: 23rem) { .brand { font-size: 0; gap: 0; } .slide .actions .btn.big { padding: .66rem .68rem; font-size: .86rem; } }

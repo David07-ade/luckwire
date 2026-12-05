@@ -5,7 +5,7 @@
      on a bad connection the app still opens).
    - Other same-origin files: network first, cache as the offline fallback.
    - /api/*, JSON-RPC and any POST: never cached (always live chain data). */
-const VERSION = 'lw-ef92c7cad6';
+const VERSION = 'lw-3e08d90e7b';
 const SHELL = [
   '/',
   '/docs',
@@ -13,12 +13,12 @@ const SHELL = [
   '/manifest.webmanifest',
   '/flags.json',
   '/openapi.json',
-  '/app.min.css?v=9eaecb330c',
+  '/app.min.css?v=60a2a25285',
   '/docs.min.css?v=fe0731486a',
   '/docs.min.js?v=4564165500',
   '/vendor/ethers.umd.min.js?v=532950515f',
   '/config.js?v=3eb855c58d',
-  '/lw.min.js?v=b1fa23fbbf',
+  '/lw.min.js?v=f1cd041bff',
   '/icons/icon-192.png',
   '/icons/icon-512.png'
 ];
@@ -37,7 +37,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.pathname.startsWith('/api/')) return; // live data only
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/g/')) return; // live data and share links (cards change)
   const fonts = url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com';
   if (url.origin !== location.origin && !fonts) return; // RPC, explorer, X: straight to network
 

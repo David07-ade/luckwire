@@ -39,7 +39,8 @@
     const m = e?.shortMessage || e?.reason || e?.message || String(e);
     for (const k of Object.keys(ERR_TEXT)) if (m.includes(k)) return ERR_TEXT[k];
     if (/user (rejected|denied)|ACTION_REJECTED/i.test(m)) return 'You cancelled the request in your wallet.';
-    if (/insufficient funds/i.test(m)) return 'Not enough OKB in this wallet for the prize plus gas.';
+    const inner = e?.info?.error?.message || e?.error?.message || '';
+    if (/insufficient funds|OutOfFunds/i.test(m + ' ' + inner) || /missing revert data/i.test(m)) return 'Not enough OKB in this wallet for the prize plus gas.';
     if (/timeout|Failed to fetch|NetworkError|HTTP 5\d\d/i.test(m)) return 'X Layer is not answering right now. Try again in a moment.';
     return m.length > 160 ? m.slice(0, 160) + '…' : m;
   }

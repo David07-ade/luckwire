@@ -63,6 +63,7 @@
       btn.disabled = true;
       try {
         const s = await W.signer(); const lw = new ethers.Contract(C.luckwire, LW_ABI, s);
+        if (token.address === ZERO && (await s.provider.getBalance(W.account())) < amount + ethers.parseEther('0.0005')) throw new Error(`Not enough OKB. You need ${fmt(amount, ZERO)} for the prize plus a little for gas.`);
         if (token.address !== ZERO) {
           const erc = new ethers.Contract(token.address, ERC20_ABI, s);
           if ((await erc.balanceOf(W.account())) < amount) throw new Error(`This wallet doesn't hold ${fmt(amount, token.address)}.`);
@@ -104,8 +105,12 @@
       else if (s === 2) { status = wanted === 1 ? 'Winner picked and paid' : 'Winners picked and paid'; cls = 'done'; }
       else { status = 'Cancelled. The prize went back to the host.'; cls = ''; }
 
-      const shareText = s === 2 ? `The winner of "${g.title}" was picked by a circuit on X Layer, and anyone can re-run the draw.` : `I'm giving away ${fmt(g.prize, g.token)}. The prize is locked onchain and a TapeOut circuit picks the winner. Enter here:`;
-      const share = `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(pageUrl(`#/g/${id}`))}`;
+      // /g/{id} is a share link: X shows a card with the prize, entries and (after the draw) the winner
+      const shareUrl = `${location.origin}/g/${id}`;
+      const shareText = s !== 2 ? `I'm giving away ${fmt(g.prize, g.token)}. The prize is locked onchain and a TapeOut circuit picks the winner. Enter here:`
+        : picks.length === 1 ? `${short(picks[0].winner)} won ${fmt(picks[0].amount, g.token)} in "${g.title}". Paid in the same transaction as the draw, and anyone can re-run it and get the same winner:`
+        : `${picks.length} winners just got paid in "${g.title}". Each one was picked by a circuit on X Layer, and anyone can re-run the draw:`;
+      const share = `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
 
       main.innerHTML = `
         <div class="gv">

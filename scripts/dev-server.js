@@ -30,6 +30,8 @@ function resolveApi(parts) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  const g = url.pathname.match(/^\/g\/([^/]+)\/?$/); // vercel.json rewrite: /g/:id -> /api/share?id=:id
+  if (g) { url.pathname = '/api/share'; url.searchParams.set('id', decodeURIComponent(g[1])); }
   if (url.pathname.startsWith('/api/')) {
     const hit = resolveApi(url.pathname.slice(5).split('/').filter(Boolean));
     if (!hit) { res.statusCode = 404; return res.end('{"error":"no such endpoint","status":404}'); }

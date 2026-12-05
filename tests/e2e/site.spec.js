@@ -214,3 +214,20 @@ test('carousel never changes the page height, and an idle page stays put', async
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await page.waitForTimeout(400);
   expect(await page.evaluate(() => document.querySelector('.carousel').classList.contains('paused'))).toBe(true);
 });
+
+test('share links: /g/{id} gives X a card and sends people to the giveaway', async ({ page, request }) => {
+  const r = await request.get('/g/0', { maxRedirects: 0 });
+  const html = await r.text();
+  expect(html).toContain('name="twitter:card" content="summary_large_image"');
+  expect(html).toMatch(/property="og:image" content="https:\/\/luckwire\.vercel\.app\/api\/og[^"]*"/);
+  const bad = await (await request.get('/g/%3Cscript%3E')).text();
+  expect(bad).not.toContain('<script>alert');
+  expect(bad).toContain('location.replace("/")');
+  const img = await request.get('/api/og');
+  expect(img.headers()['content-type']).toBe('image/png');
+  const buf = await img.body();
+  expect(buf.subarray(1, 4).toString()).toBe('PNG');
+  expect(buf.readUInt32BE(16)).toBe(1200); expect(buf.readUInt32BE(20)).toBe(630);
+  await page.goto('/g/0');
+  await expect(page).toHaveURL(/\/#\/g\/0$/);
+});

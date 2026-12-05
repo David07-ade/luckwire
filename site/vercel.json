@@ -9,6 +9,10 @@
     {
       "source": "/spec",
       "destination": "/docs.html"
+    },
+    {
+      "source": "/g/:id",
+      "destination": "/api/share?id=:id"
     }
   ],
   "headers": [
@@ -91,5 +95,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/og.js": {
+      "includeFiles": "api/_fonts/**"
+    }
+  }
 }
