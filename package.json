@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "node scripts/dev-server.js",
     "test": "npm run test:unit && npm run test:api && npm run test:contracts",
-    "test:unit": "node --test tests/unit/",
-    "test:api": "node --test tests/api/",
+    "test:unit": "node --test \"tests/unit/*.test.js\"",
+    "test:api": "node --test \"tests/api/*.test.js\"",
     "test:contracts": "hardhat test",
     "test:e2e": "playwright test",
     "test:all": "npm test && npm run test:e2e",
