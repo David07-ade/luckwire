@@ -10,7 +10,9 @@ const crypto = require('crypto');
 const esbuild = require('esbuild');
 
 const SITE = path.join(__dirname, '..', 'site');
-const read = (f) => fs.readFileSync(path.join(SITE, f), 'utf8');
+// LF everywhere, so a Windows (CRLF) checkout and CI (LF) hash the same bytes
+const lf = (s) => s.replace(/\r\n/g, '\n');
+const read = (f) => lf(fs.readFileSync(path.join(SITE, f), 'utf8'));
 const hash = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 10);
 
 // load order matters: each file is an IIFE that reads globals set by earlier ones
@@ -62,7 +64,7 @@ function build() {
 
 const { out, v, sizes } = build();
 if (process.argv.includes('--check')) {
-  const stale = Object.keys(out).filter((f) => !fs.existsSync(path.join(SITE, f)) || fs.readFileSync(path.join(SITE, f), 'utf8') !== out[f]);
+  const stale = Object.keys(out).filter((f) => !fs.existsSync(path.join(SITE, f)) || read(f) !== lf(out[f]));
   if (stale.length) { console.error('Build is stale, run `npm run build`:', stale.join(', ')); process.exit(1); }
   console.log('build is up to date');
 } else {

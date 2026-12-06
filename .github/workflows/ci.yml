@@ -13,6 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - run: npm ci --prefix site   # @vercel/og etc. for the /api functions the e2e tests hit
       - run: npm run check   # syntax + stale-build check
       - run: npm run test:unit
       - run: npm run test:api

@@ -5,7 +5,7 @@
      on a bad connection the app still opens).
    - Other same-origin files: network first, cache as the offline fallback.
    - /api/*, JSON-RPC and any POST: never cached (always live chain data). */
-const VERSION = 'lw-3e08d90e7b';
+const VERSION = 'lw-9c7ea7246a';
 const SHELL = [
   '/',
   '/docs',
