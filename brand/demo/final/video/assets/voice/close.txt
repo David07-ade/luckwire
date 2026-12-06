@@ -1,0 +1,1 @@
+When entries close, the contract seals the list with a fingerprint, and picks a block two blocks in the future. The randomness comes from that block's hash. At close, that block didn't exist yet, so nobody could know it. Not the host, and not the entrants.

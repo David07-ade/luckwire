@@ -1,0 +1,86 @@
+{
+  "startedAt": "2026-12-05T10:42:28.380Z",
+  "contract": "0xa26AfF69c0f1b978A8aa00F40c57AfE5ca5CbF83",
+  "cards": [
+    {
+      "name": "open-0",
+      "file": "card-open-0.png",
+      "title": "5 OKB for one follower",
+      "desc": "0 entries so far. The prize is locked onchain and a TapeOut circuit picks the winner. Enter with your wallet.",
+      "image": "https://luckwire.vercel.app/api/og?id=0&amp;v=open-0",
+      "at": 14.21
+    },
+    {
+      "name": "open-4",
+      "file": "card-open-4.png",
+      "title": "5 OKB for one follower",
+      "desc": "4 entries so far. The prize is locked onchain and a TapeOut circuit picks the winner. Enter with your wallet.",
+      "image": "https://luckwire.vercel.app/api/og?id=0&amp;v=open-0",
+      "at": 24.39
+    },
+    {
+      "name": "open-9",
+      "file": "card-open-9.png",
+      "title": "5 OKB for one follower",
+      "desc": "9 entries so far. The prize is locked onchain and a TapeOut circuit picks the winner. Enter with your wallet.",
+      "image": "https://luckwire.vercel.app/api/og?id=0&amp;v=open-0",
+      "at": 39.23
+    },
+    {
+      "name": "open-13",
+      "file": "card-open-13.png",
+      "title": "5 OKB for one follower",
+      "desc": "13 entries so far. The prize is locked onchain and a TapeOut circuit picks the winner. Enter with your wallet.",
+      "image": "https://luckwire.vercel.app/api/og?id=0&amp;v=open-0",
+      "at": 52.29
+    },
+    {
+      "name": "drawing",
+      "file": "card-drawing.png",
+      "title": "5 OKB for one follower",
+      "desc": "Entries are closed with 13 entries. The winner comes from a block nobody knew in advance.",
+      "image": "https://luckwire.vercel.app/api/og?id=0&amp;v=drawing-0",
+      "at": 59.65
+    },
+    {
+      "name": "winner",
+      "file": "card-winner.png",
+      "title": "5 OKB for one follower",
+      "desc": "0x14dC…9955 won and was paid in the same transaction as the draw. Anyone can re-run the circuit and get the same result.",
+      "image": "https://luckwire.vercel.app/api/og?id=0&amp;v=done-1",
+      "at": 80.58
+    }
+  ],
+  "markers": {
+    "page_open": 0,
+    "entries_start": 1.5,
+    "entries_done": 52.3,
+    "share_open_click": 55.99,
+    "closed": 59.26,
+    "ready": 66.14,
+    "draw_click": 66.14,
+    "landed": 76.8,
+    "share_result_click": 82.37,
+    "end": 86.12
+  },
+  "facts": {
+    "id": 0,
+    "host": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+    "stranger": "0x71be63f3384f5fb98995898a86b02fb2426c5788",
+    "shares": [
+      "https://x.com/intent/post?text=I%27m%20giving%20away%205%20OKB.%20The%20prize%20is%20locked%20onchain%20and%20a%20TapeOut%20circuit%20picks%20the%20winner.%20Enter%20here%3A&url=http%3A%2F%2Flocalhost%3A8790%2Fg%2F0",
+      "https://x.com/intent/post?text=0x14dC%E2%80%A69955%20won%204.95%20OKB%20in%20%225%20OKB%20for%20one%20follower%22.%20Paid%20in%20the%20same%20transaction%20as%20the%20draw%2C%20and%20anyone%20can%20re-run%20it%20and%20get%20the%20same%20winner%3A&url=http%3A%2F%2Flocalhost%3A8790%2Fg%2F0",
+      "",
+      ""
+    ],
+    "seedBlock": 77698158,
+    "winner": "0x14dC79964da2C08b23698B3D3cc7Ca32193d9955",
+    "position": 6,
+    "amount": "4.95",
+    "page": {
+      "mp4": "C:\\Users\\D\\luckwire\\brand\\demo\\share\\footage\\page.mp4",
+      "firstFrameT": 1796467368.937587,
+      "frames": 375
+    }
+  }
+}

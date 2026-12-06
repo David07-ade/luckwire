@@ -1,0 +1,1 @@
+The rules live in the contract. Nobody can enter after close. Drawing early fails. A finished giveaway can't be drawn again. And if the circuit ever broke, the contract has the same math in Solidity as a backup, so a prize can never get stuck.

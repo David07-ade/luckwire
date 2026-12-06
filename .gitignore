@@ -12,3 +12,10 @@ brand/demo/footage/*-frames/
 brand/demo/footage/*.png
 brand/demo/video/.hyperframes/
 brand/demo/video/assets/*.png
+brand/demo/share/footage/*-frames/
+brand/demo/share/video/.hyperframes/
+brand/demo/share/video/assets/*.png
+**/.hyperframes/
+**/.waveform-cache/
+**/.thumbnails/
+**/.transcode-cache/

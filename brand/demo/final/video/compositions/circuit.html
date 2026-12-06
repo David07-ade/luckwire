@@ -1,0 +1,112 @@
+<template>
+  <style>
+@font-face { font-family: 'Bricolage Grotesque'; src: url('assets/fonts/bricolage.woff2') format('woff2'); font-weight: 200 800; }
+@font-face { font-family: 'Martian Mono'; src: url('assets/fonts/martian.woff2') format('woff2'); font-weight: 100 800; }
+#root { position: absolute; inset: 0; background: #F5F3FA; color: #1A1038; font-family: 'Bricolage Grotesque', sans-serif; overflow: hidden; }
+.head { position: absolute; left: 0; right: 0; top: 80px; text-align: center; font-size: 64px; font-weight: 760; letter-spacing: -.035em; line-height: 1.05; white-space: nowrap; }
+.w { display: inline-block; }
+.mono { font-family: 'Martian Mono', monospace; }
+.win { position: absolute; left: 256px; top: 228px; width: 1408px; height: 792px; border-radius: 22px; overflow: hidden; background: #fff;
+  box-shadow: 0 0 0 1.5px #DCD7EA, 0 1px 2px rgba(26,16,56,.06), 0 30px 60px -30px rgba(26,16,56,.35); }
+.cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(0.733333); }
+.zoom { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.media { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+.post { position: absolute; background: #fff; border-radius: 30px; padding: 32px 32px 30px;
+  box-shadow: 0 0 0 1.5px #DCD7EA, 0 2px 4px rgba(26,16,56,.05), 0 40px 80px -40px rgba(26,16,56,.35); }
+.who { display: flex; align-items: center; gap: 18px; }
+.av { width: 64px; height: 64px; border-radius: 50%; background: #1A1038; display: grid; place-items: center; flex: none; }
+.av svg { width: 46px; height: 46px; }
+.nm { font-size: 30px; font-weight: 750; letter-spacing: -.02em; line-height: 1.1; }
+.hd { font-size: 26px; color: #5B5577; font-weight: 500; }
+.txt { font-size: 34px; line-height: 1.38; font-weight: 500; letter-spacing: -.01em; margin-top: 18px; }
+.box { position: absolute; border: 4px solid #FF6A1F; border-radius: 16px; }
+.tag { position: absolute; background: #FF6A1F; color: #1A1038; font-weight: 760; font-size: 30px; padding: 8px 20px; border-radius: 12px; white-space: nowrap; letter-spacing: -.01em; }
+.tag.ink { background: #1A1038; color: #fff; }
+.term { position: absolute; background: #1A1038; color: #fff; border-radius: 22px; padding: 30px 36px; font-family: 'Martian Mono', monospace; font-size: 25px; line-height: 1.6;
+  box-shadow: 0 30px 60px -30px rgba(26,16,56,.55); }
+.term .dim { color: rgba(255,255,255,.55); }
+.term .no { color: #FF6A1F; font-weight: 700; }
+#ci-step { position: absolute; left: 460px; top: 230px; width: 1000px; text-align: center; }
+.lab { font-size: 44px; font-weight: 770; letter-spacing: -.03em; }
+.dimx { color: #5B5577; font-weight: 600; margin-left: 14px; }
+#ci-gates { margin: 34px auto 26px; width: 900px; display: grid; grid-template-columns: repeat(27, 1fr); gap: 7px; }
+#ci-gates i { display: block; height: 26px; border-radius: 6px; background: #1A1038; }
+#ci-gates i:nth-child(7n+3) { background: #FF6A1F; }
+.rule { font-size: 34px; background: #fff; display: inline-block; padding: 16px 30px; border-radius: 16px; box-shadow: 0 0 0 1.5px #DCD7EA; }
+#ci-chain { position: absolute; left: 70px; right: 70px; top: 260px; text-align: center; }
+#ci-in { margin: 26px 0 26px; font-size: 32px; display: flex; gap: 60px; justify-content: center; }
+#ci-cells { display: flex; gap: 8px; justify-content: center; }
+.cc { width: 66px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1.5px #DCD7EA; padding: 10px 0 12px; }
+.cb { font-size: 30px; font-weight: 700; color: #FF6A1F; }
+.cs { font-size: 13px; font-weight: 700; letter-spacing: .02em; margin: 6px 0; opacity: .6; }
+.cr { font-size: 32px; font-weight: 700; }
+#ci-out { position: absolute; left: 0; right: 0; top: 640px; text-align: center; }
+#ci-6 { font-size: 200px; font-weight: 800; line-height: 1; color: #FF6A1F; letter-spacing: -.05em; }</style>
+  <div id="root" data-composition-id="circuit" data-width="1920" data-height="1080" data-start="0" data-duration="24.24">
+    <h2 class="head" id="ci-h" style="top:70px"><span class="w">Inside</span> <span class="w">the</span> <span class="w">TapeOut</span> <span class="w">circuit</span></h2>
+    <div id="ci-step">
+      <div class="lab">STEP circuit <span class="dimx">215 NAND gates</span></div>
+      <div id="ci-gates"><i id="cg0"></i><i id="cg1"></i><i id="cg2"></i><i id="cg3"></i><i id="cg4"></i><i id="cg5"></i><i id="cg6"></i><i id="cg7"></i><i id="cg8"></i><i id="cg9"></i><i id="cg10"></i><i id="cg11"></i><i id="cg12"></i><i id="cg13"></i><i id="cg14"></i><i id="cg15"></i><i id="cg16"></i><i id="cg17"></i><i id="cg18"></i><i id="cg19"></i><i id="cg20"></i><i id="cg21"></i><i id="cg22"></i><i id="cg23"></i><i id="cg24"></i><i id="cg25"></i><i id="cg26"></i><i id="cg27"></i><i id="cg28"></i><i id="cg29"></i><i id="cg30"></i><i id="cg31"></i><i id="cg32"></i><i id="cg33"></i><i id="cg34"></i><i id="cg35"></i><i id="cg36"></i><i id="cg37"></i><i id="cg38"></i><i id="cg39"></i><i id="cg40"></i><i id="cg41"></i><i id="cg42"></i><i id="cg43"></i><i id="cg44"></i><i id="cg45"></i><i id="cg46"></i><i id="cg47"></i><i id="cg48"></i><i id="cg49"></i><i id="cg50"></i><i id="cg51"></i><i id="cg52"></i><i id="cg53"></i><i id="cg54"></i><i id="cg55"></i><i id="cg56"></i><i id="cg57"></i><i id="cg58"></i><i id="cg59"></i><i id="cg60"></i><i id="cg61"></i><i id="cg62"></i><i id="cg63"></i><i id="cg64"></i><i id="cg65"></i><i id="cg66"></i><i id="cg67"></i><i id="cg68"></i><i id="cg69"></i><i id="cg70"></i><i id="cg71"></i><i id="cg72"></i><i id="cg73"></i><i id="cg74"></i><i id="cg75"></i><i id="cg76"></i><i id="cg77"></i><i id="cg78"></i><i id="cg79"></i><i id="cg80"></i><i id="cg81"></i><i id="cg82"></i><i id="cg83"></i><i id="cg84"></i><i id="cg85"></i><i id="cg86"></i><i id="cg87"></i><i id="cg88"></i><i id="cg89"></i><i id="cg90"></i><i id="cg91"></i><i id="cg92"></i><i id="cg93"></i><i id="cg94"></i><i id="cg95"></i><i id="cg96"></i><i id="cg97"></i><i id="cg98"></i><i id="cg99"></i><i id="cg100"></i><i id="cg101"></i><i id="cg102"></i><i id="cg103"></i><i id="cg104"></i><i id="cg105"></i><i id="cg106"></i><i id="cg107"></i><i id="cg108"></i><i id="cg109"></i><i id="cg110"></i><i id="cg111"></i><i id="cg112"></i><i id="cg113"></i><i id="cg114"></i><i id="cg115"></i><i id="cg116"></i><i id="cg117"></i><i id="cg118"></i><i id="cg119"></i><i id="cg120"></i><i id="cg121"></i><i id="cg122"></i><i id="cg123"></i><i id="cg124"></i><i id="cg125"></i><i id="cg126"></i><i id="cg127"></i><i id="cg128"></i><i id="cg129"></i><i id="cg130"></i><i id="cg131"></i><i id="cg132"></i><i id="cg133"></i><i id="cg134"></i><i id="cg135"></i><i id="cg136"></i><i id="cg137"></i><i id="cg138"></i><i id="cg139"></i><i id="cg140"></i><i id="cg141"></i><i id="cg142"></i><i id="cg143"></i><i id="cg144"></i><i id="cg145"></i><i id="cg146"></i><i id="cg147"></i><i id="cg148"></i><i id="cg149"></i><i id="cg150"></i><i id="cg151"></i><i id="cg152"></i><i id="cg153"></i><i id="cg154"></i><i id="cg155"></i><i id="cg156"></i><i id="cg157"></i><i id="cg158"></i><i id="cg159"></i><i id="cg160"></i><i id="cg161"></i><i id="cg162"></i><i id="cg163"></i><i id="cg164"></i><i id="cg165"></i><i id="cg166"></i><i id="cg167"></i><i id="cg168"></i><i id="cg169"></i><i id="cg170"></i><i id="cg171"></i><i id="cg172"></i><i id="cg173"></i><i id="cg174"></i><i id="cg175"></i><i id="cg176"></i><i id="cg177"></i><i id="cg178"></i><i id="cg179"></i><i id="cg180"></i><i id="cg181"></i><i id="cg182"></i><i id="cg183"></i><i id="cg184"></i><i id="cg185"></i><i id="cg186"></i><i id="cg187"></i><i id="cg188"></i><i id="cg189"></i><i id="cg190"></i><i id="cg191"></i><i id="cg192"></i><i id="cg193"></i><i id="cg194"></i><i id="cg195"></i><i id="cg196"></i><i id="cg197"></i><i id="cg198"></i><i id="cg199"></i><i id="cg200"></i><i id="cg201"></i><i id="cg202"></i><i id="cg203"></i><i id="cg204"></i><i id="cg205"></i><i id="cg206"></i><i id="cg207"></i><i id="cg208"></i><i id="cg209"></i><i id="cg210"></i><i id="cg211"></i><i id="cg212"></i><i id="cg213"></i><i id="cg214"></i></div>
+      <div class="mono rule">rem = (2 × rem + bit) mod n</div>
+    </div>
+    <div id="ci-chain">
+      <div class="lab" id="ci-dl">DRAW circuit <span class="dimx">24 steps, 5,160 gates</span></div>
+      <div id="ci-in" class="mono"><span id="ci-seed">seed 2,983,346</span><span id="ci-n">n = 10 entries</span></div>
+      <div id="ci-cells"><div class="cc" id="cc0"><div class="cb mono" id="cbit0">0</div><div class="cr mono" id="crem0">0</div></div><div class="cc" id="cc1"><div class="cb mono" id="cbit1">0</div><div class="cr mono" id="crem1">0</div></div><div class="cc" id="cc2"><div class="cb mono" id="cbit2">1</div><div class="cr mono" id="crem2">1</div></div><div class="cc" id="cc3"><div class="cb mono" id="cbit3">0</div><div class="cr mono" id="crem3">2</div></div><div class="cc" id="cc4"><div class="cb mono" id="cbit4">1</div><div class="cr mono" id="crem4">5</div></div><div class="cc" id="cc5"><div class="cb mono" id="cbit5">1</div><div class="cr mono" id="crem5">1</div></div><div class="cc" id="cc6"><div class="cb mono" id="cbit6">0</div><div class="cr mono" id="crem6">2</div></div><div class="cc" id="cc7"><div class="cb mono" id="cbit7">1</div><div class="cr mono" id="crem7">5</div></div><div class="cc" id="cc8"><div class="cb mono" id="cbit8">1</div><div class="cr mono" id="crem8">1</div></div><div class="cc" id="cc9"><div class="cb mono" id="cbit9">0</div><div class="cr mono" id="crem9">2</div></div><div class="cc" id="cc10"><div class="cb mono" id="cbit10">0</div><div class="cr mono" id="crem10">4</div></div><div class="cc" id="cc11"><div class="cb mono" id="cbit11">0</div><div class="cr mono" id="crem11">8</div></div><div class="cc" id="cc12"><div class="cb mono" id="cbit12">0</div><div class="cr mono" id="crem12">6</div></div><div class="cc" id="cc13"><div class="cb mono" id="cbit13">1</div><div class="cr mono" id="crem13">3</div></div><div class="cc" id="cc14"><div class="cb mono" id="cbit14">0</div><div class="cr mono" id="crem14">6</div></div><div class="cc" id="cc15"><div class="cb mono" id="cbit15">1</div><div class="cr mono" id="crem15">3</div></div><div class="cc" id="cc16"><div class="cb mono" id="cbit16">1</div><div class="cr mono" id="crem16">7</div></div><div class="cc" id="cc17"><div class="cb mono" id="cbit17">0</div><div class="cr mono" id="crem17">4</div></div><div class="cc" id="cc18"><div class="cb mono" id="cbit18">1</div><div class="cr mono" id="crem18">9</div></div><div class="cc" id="cc19"><div class="cb mono" id="cbit19">1</div><div class="cr mono" id="crem19">9</div></div><div class="cc" id="cc20"><div class="cb mono" id="cbit20">0</div><div class="cr mono" id="crem20">8</div></div><div class="cc" id="cc21"><div class="cb mono" id="cbit21">0</div><div class="cr mono" id="crem21">6</div></div><div class="cc" id="cc22"><div class="cb mono" id="cbit22">1</div><div class="cr mono" id="crem22">3</div></div><div class="cc" id="cc23"><div class="cb mono" id="cbit23">0</div><div class="cr mono" id="crem23">6</div></div></div>
+    </div>
+    <div id="ci-out"><div class="mono" style="font-size:30px;color:#5B5577">remainder</div><div id="ci-6">6</div><div style="font-size:34px;font-weight:700" id="ci-pos">= entry #7 in the list</div></div>
+  </div>
+  <script>
+const tl = gsap.timeline({ paused: true });
+const words = (sel, at) => tl.fromTo(sel + ' .w', { opacity: 0, y: 26, filter: 'blur(8px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.32, stagger: 0.06, ease: 'power3.out' }, at);
+const out = (sel, at) => tl.to(sel, { opacity: 0, y: -18, filter: 'blur(8px)', duration: 0.22, ease: 'power2.in' }, at);
+const type = (sel, at, per) => tl.fromTo(sel + ' .ch', { opacity: 0 }, { opacity: 1, duration: 0.001, stagger: per }, at);
+const pop = (sel, at, d) => tl.fromTo(sel, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: d || 0.42, ease: 'back.out(2)' }, at);
+const rise = (sel, at) => tl.fromTo(sel, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out' }, at);
+const fade = (sel, at, d) => tl.fromTo(sel, { opacity: 0 }, { opacity: 1, duration: d || 0.25, ease: 'none' }, at);
+const hide = (sel, at, d) => tl.to(sel, { opacity: 0, duration: d || 0.25, ease: 'power2.in' }, at);
+const draw = (sel, at) => tl.fromTo(sel, { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'power3.out' }, at);
+const win = (sel, at) => tl.fromTo(sel, { opacity: 0, y: 50, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: 'expo.out' }, at);
+const punch = (sel, at, s, d) => tl.to(sel, { scale: s, duration: d || 0.8, ease: 'power2.inOut' }, at);
+
+
+words('#ci-h', 0.5);
+tl.fromTo('#ci-step', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out' }, 5.429);
+tl.fromTo('#ci-gates i', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.12, stagger: { each: 0.008, from: 'start' }, ease: 'power2.out' }, 5.629);
+tl.to('#ci-step', { scale: 0.3, x: -560, y: 170, opacity: 0, duration: 0.7, ease: 'power3.inOut' }, 10.277);
+out('#ci-h', 10.177);
+tl.fromTo('#ci-chain', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 10.477);
+tl.fromTo('#ci-cells .cc', { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.3, stagger: 0.05, ease: 'back.out(2)' }, 10.577);
+tl.fromTo('#ci-in', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 16.087);
+tl.fromTo('#ci-cells .cb', { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.25, stagger: 0.03, ease: 'power3.out' }, 16.487);
+tl.fromTo('#crem0', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 17.287); tl.fromTo('#cc0', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 17.287);
+tl.fromTo('#crem1', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 17.42); tl.fromTo('#cc1', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 17.42);
+tl.fromTo('#crem2', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 17.553); tl.fromTo('#cc2', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 17.553);
+tl.fromTo('#crem3', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 17.686); tl.fromTo('#cc3', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 17.686);
+tl.fromTo('#crem4', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 17.819); tl.fromTo('#cc4', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 17.819);
+tl.fromTo('#crem5', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 17.952); tl.fromTo('#cc5', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 17.952);
+tl.fromTo('#crem6', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 18.085); tl.fromTo('#cc6', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 18.085);
+tl.fromTo('#crem7', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 18.218); tl.fromTo('#cc7', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 18.218);
+tl.fromTo('#crem8', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 18.351); tl.fromTo('#cc8', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 18.351);
+tl.fromTo('#crem9', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 18.484); tl.fromTo('#cc9', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 18.484);
+tl.fromTo('#crem10', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 18.617); tl.fromTo('#cc10', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 18.617);
+tl.fromTo('#crem11', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 18.75); tl.fromTo('#cc11', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 18.75);
+tl.fromTo('#crem12', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 18.883); tl.fromTo('#cc12', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 18.883);
+tl.fromTo('#crem13', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 19.016); tl.fromTo('#cc13', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 19.016);
+tl.fromTo('#crem14', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 19.149); tl.fromTo('#cc14', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 19.149);
+tl.fromTo('#crem15', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 19.282); tl.fromTo('#cc15', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 19.282);
+tl.fromTo('#crem16', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 19.415); tl.fromTo('#cc16', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 19.415);
+tl.fromTo('#crem17', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 19.548); tl.fromTo('#cc17', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 19.548);
+tl.fromTo('#crem18', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 19.681); tl.fromTo('#cc18', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 19.681);
+tl.fromTo('#crem19', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 19.814); tl.fromTo('#cc19', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 19.814);
+tl.fromTo('#crem20', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 19.947); tl.fromTo('#cc20', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 19.947);
+tl.fromTo('#crem21', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 20.08); tl.fromTo('#cc21', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 20.08);
+tl.fromTo('#crem22', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 20.213); tl.fromTo('#cc22', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 20.213);
+tl.fromTo('#crem23', { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.12 }, 20.346); tl.fromTo('#cc23', { backgroundColor: '#FFFFFF', color: '#1A1038' }, { backgroundColor: '#1A1038', color: '#FFFFFF', duration: 0.1 }, 20.346);
+tl.to('#cc23', { backgroundColor: '#FF6A1F', color: '#1A1038', duration: 0.15 }, 20.471);
+tl.to('#ci-chain', { y: -120, duration: 0.6, ease: 'power3.inOut' }, 20.571);
+tl.fromTo('#ci-out', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out' }, 20.771);
+
+    window.__timelines["circuit"] = tl;
+  </script>
+</template>

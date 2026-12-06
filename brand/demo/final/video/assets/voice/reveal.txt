@@ -1,0 +1,1 @@
+Luckwire fixes that. It runs giveaways where the host can't pick the winner, and anyone can prove it. Let's follow one giveaway, from start to finish.

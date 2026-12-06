@@ -1,0 +1,54 @@
+[
+ [
+  "hook",
+  "Someone on X is giving away five OKB. Reply with your wallet, and they'll pick a winner. Hundreds of people reply, and then one wallet wins. But who actually picked it?"
+ ],
+ [
+  "trust",
+  "Right now, you just have to trust the host. They could pick a friend, re-roll until they like the result, or slip in one more wallet at the end. Nobody in the replies can check."
+ ],
+ [
+  "reveal",
+  "Luckwire fixes that. It runs giveaways where the host can't pick the winner, and anyone can prove it. Let's follow one giveaway, from start to finish."
+ ],
+ [
+  "create",
+  "The host names the prize, five OKB, and sets when entries close. When they press create, the prize moves into the Luckwire contract on X Layer. Once anyone enters, the host can't take it back."
+ ],
+ [
+  "entries",
+  "They share the link on X, and people enter with one tap from their wallet. Each wallet can enter once. Every entry is onchain, so everyone sees the same list. Here, ten wallets join."
+ ],
+ [
+  "close",
+  "When entries close, the contract seals the list with a fingerprint, and picks a block two blocks in the future. The randomness comes from that block's hash. At close, that block didn't exist yet, so nobody could know it. Not the host, and not the entrants."
+ ],
+ [
+  "circuit",
+  "This is the part we built on TapeOut. We made our own processor with TapeOut's circuit factory. The step circuit is two hundred and fifteen NAND gates, and does one step of a division. The draw circuit chains that step twenty-four times, five thousand one hundred and sixty gates in all. It takes a twenty-four bit seed and the number of entries, and returns the remainder. That remainder is the winner's place in the list."
+ ],
+ [
+  "draw",
+  "Anyone can press draw. Here, a stranger does. The circuit runs onchain, inside that same transaction. Ten entries, and the remainder is six. Counting from zero, that's entry number seven. That wallet wins, and it's paid four point nine five OKB right there. The other one percent is the Luckwire fee."
+ ],
+ [
+  "verify",
+  "You don't have to trust us either. Every draw has a proof page. Press re-run, and the circuit runs again on the real chain. Same seed, same answer. Six. The same winner, every time."
+ ],
+ [
+  "rules",
+  "The rules live in the contract. Nobody can enter after close. Drawing early fails. A finished giveaway can't be drawn again. And if the circuit ever broke, the contract has the same math in Solidity as a backup, so a prize can never get stuck."
+ ],
+ [
+  "share",
+  "Then it goes back to X. Every giveaway link shows a live card, with the prize and the entries, and after the draw, the winner. The host shares the result in one tap."
+ ],
+ [
+  "pitch",
+  "Luckwire is for anyone who runs giveaways on X. Projects, creators, and communities. Every card brings the next host in. It earns a one percent fee on each prize, taken during the draw. And it's live on X Layer main net today."
+ ],
+ [
+  "end",
+  "Luckwire. Luck you can check."
+ ]
+]

@@ -1,0 +1,1 @@
+They share the link on X, and people enter with one tap from their wallet. Each wallet can enter once. Every entry is onchain, so everyone sees the same list. Here, ten wallets join.
